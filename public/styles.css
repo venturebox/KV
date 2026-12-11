@@ -1,0 +1,219 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Central stage with neutral gray background */
+.stage {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, #e5e7eb 0%, #d1d5db 65%, #c7ccd4 100%);
+}
+
+/* Outer iPhone titanium/dark chassis */
+.iphone-frame {
+  position: relative;
+  height: min(852px, 90dvh);
+  aspect-ratio: 393 / 852;
+  padding: 12px;
+  border-radius: 54px;
+  background: linear-gradient(145deg, #2b2d33 0%, #16171a 55%, #24262b 100%);
+  box-shadow:
+    0 32px 70px -16px rgba(17, 24, 39, 0.42),
+    0 12px 24px -8px rgba(17, 24, 39, 0.25),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 3px #0c0d10;
+  display: flex;
+}
+
+/* Side hardware buttons */
+.hardware-btn {
+  position: absolute;
+  background: linear-gradient(180deg, #3a3d45, #1f2126);
+  border-radius: 2px;
+}
+
+.hardware-btn--mute {
+  left: -3px;
+  top: 112px;
+  width: 3px;
+  height: 26px;
+}
+
+.hardware-btn--vol-up {
+  left: -3px;
+  top: 158px;
+  width: 3px;
+  height: 52px;
+}
+
+.hardware-btn--vol-down {
+  left: -3px;
+  top: 222px;
+  width: 3px;
+  height: 52px;
+}
+
+.hardware-btn--power {
+  right: -3px;
+  top: 176px;
+  width: 3px;
+  height: 76px;
+}
+
+/* Inner iPhone OLED screen */
+.iphone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 42px;
+  background: #ffffff;
+  color: #111827;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* iOS Status Bar + Dynamic Island */
+.ios-status-bar {
+  position: relative;
+  height: 52px;
+  padding: 14px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  user-select: none;
+  z-index: 10;
+}
+
+.ios-time {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #111827;
+  width: 54px;
+}
+
+.dynamic-island {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  width: 108px;
+  height: 30px;
+  border-radius: 999px;
+  background: #0a0a0c;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.dynamic-island__camera {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2f3b5c 0%, #10131c 65%, #06070a 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.ios-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #111827;
+}
+
+.ios-icon {
+  display: block;
+}
+
+/* Main App Container (#kv-app) */
+.kv-app {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-app::-webkit-scrollbar {
+  display: none;
+}
+
+/* Initial placeholder before Kuchnia Vikinga UI guidelines arrive */
+.kv-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  gap: 12px;
+}
+
+.kv-placeholder__badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4b5563;
+  background: #f3f4f6;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.kv-placeholder__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.kv-placeholder__subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #6b7280;
+  max-width: 260px;
+}
+
+/* Bottom iOS Home Indicator */
+.ios-home-indicator {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-bottom: 4px;
+  user-select: none;
+}
+
+.ios-home-indicator__bar {
+  width: 124px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: #111827;
+  opacity: 0.85;
+}
