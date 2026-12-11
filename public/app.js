@@ -1,3 +1,5 @@
+import { mountHome } from "/kv/home.js";
+
 const timeEl = document.getElementById("ios-time");
 
 function updateStatusTime() {
@@ -10,3 +12,6 @@ function updateStatusTime() {
 
 updateStatusTime();
 setInterval(updateStatusTime, 15_000);
+
+const app = document.getElementById("kv-app");
+if (app) mountHome(app);
