@@ -1,10 +1,10 @@
-/* Kuchnia Vikinga — design tokens (AGENTS.md sekcje 2 i 6.2) */
+/* Kuchnia Vikinga — design tokens */
 :root {
   /* Brand Primary (Viking Gold) */
   --kv-gold: #f5b800;
   --kv-gold-hover: #e0a800;
   --kv-gold-soft: #fef9e7;
-  --kv-gold-text: #d99b00;
+  --kv-gold-text: #b87d00;
 
   /* Neutral / Ink */
   --kv-ink: #1b2432;
@@ -23,34 +23,35 @@
   --kv-green: #16a34a;
   --kv-green-soft: #dcfce7;
   --kv-red: #dc2626;
+  --kv-red-soft: #fef2f2;
   --kv-info: #1d4ed8;
-  --kv-slate-badge: #8d9aa8;
+  --kv-slate-badge: #64748b;
 
   /* Typography */
   --kv-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Roboto", "Segoe UI", sans-serif;
 
-  /* Radii */
+  /* Radii (4-step scale + pill) */
   --kv-radius-sm: 6px;
   --kv-radius-md: 10px;
   --kv-radius-lg: 14px;
-  --kv-radius-card: 18px;
-  --kv-radius-xl: 24px;
+  --kv-radius-card: 14px;
+  --kv-radius-xl: 20px;
   --kv-radius-pill: 999px;
 
-  /* Shadows */
-  --kv-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --kv-shadow-bar: 0 -2px 12px rgba(15, 23, 42, 0.06);
-  --kv-shadow-fab: 0 4px 12px rgba(245, 184, 0, 0.38);
-  --kv-shadow-soft: 0 12px 32px rgba(15, 23, 42, 0.06);
-  --kv-shadow-float: 0 8px 20px rgba(15, 23, 42, 0.08);
-  --kv-shadow-gold: 0 8px 20px rgba(245, 184, 0, 0.28);
+  /* Restrained Elevation */
+  --kv-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --kv-shadow-bar: 0 -1px 8px rgba(15, 23, 42, 0.05);
+  --kv-shadow-fab: 0 4px 12px rgba(15, 23, 42, 0.14);
+  --kv-shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --kv-shadow-float: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --kv-shadow-gold: 0 1px 3px rgba(184, 125, 0, 0.18);
 
-  /* Glass & tints */
-  --kv-glass-white: rgba(255, 255, 255, 0.88);
-  --kv-glass-dark: rgba(27, 36, 50, 0.72);
-  --kv-stage-tint: #f6f7f9;
+  /* Overlays & Stage */
+  --kv-glass-white: rgba(255, 255, 255, 0.94);
+  --kv-glass-dark: rgba(27, 36, 50, 0.88);
+  --kv-stage-tint: #f5f6f8;
 
   /* Layout */
   --kv-topbar-height: 56px;
-  --kv-bottombar-height: 64px;
+  --kv-bottombar-height: 60px;
 }

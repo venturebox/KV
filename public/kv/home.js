@@ -1,4 +1,4 @@
-// Kuchnia Vikinga — strona główna (render + interakcje)
+// Kuchnia Vikinga — widoki i interakcje aplikacji mobilnej
 import {
   user, promo, stories, goals, packages, dishes, posts, trust,
   plannedDayPoll, weightGoal, dishMacros, scheduledDays,
@@ -9,58 +9,52 @@ const fmt = (n) => n.toFixed(2);
 const fmtPl = (n) => n.toFixed(2).replace(".", ",");
 const fmtInt = (n) => n.toLocaleString("pl-PL");
 
+function pluralPl(n, one, few, many) {
+  const abs = Math.abs(Math.floor(n));
+  if (abs === 1) return `${n} ${one}`;
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
 const ICONS = {
-  pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
-  chevron: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+  pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+  chevron: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
   bag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
-  piggy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0-3.5-3.1-6-7-6-2.8 0-5.2 1.3-6.3 3.3L3 9v4l2.2.7C6.1 15.6 7.8 17 10 17.6V20h3v-2h2v2h3v-3.2c1.2-1.1 2-2.7 2-4.8h1.5v-2H19z"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>',
-  bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z"/></svg>',
   comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
-  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0" stroke-linecap="round"/></svg>',
-  plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  qr: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2z" fill="currentColor" stroke="none"/><path d="M14 14h3v3h-3zM18 14h3v2M14 20h3M19 18v3h2"/></svg>',
-  arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  qr: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2z" fill="currentColor" stroke="none"/><path d="M14 14h3v3h-3zM18 14h3v2M14 20h3M19 18v3h2"/></svg>',
+  arrow: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  external: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  plate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.8-5h14.4L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></svg>',
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h12.5v3H20a1.5 1.5 0 0 1 1.5 1.5v8A2.5 2.5 0 0 1 19 20H6a2.5 2.5 0 0 1-2.5-2.5v-10z"/><circle cx="16.5" cy="13.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.3-4.3A7.5 7.5 0 1 1 20 11.5z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  headset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="12" width="4" height="6" rx="1.5"/><rect x="17" y="12" width="4" height="6" rx="1.5"/><path d="M19 18v1a2 2 0 0 1-2 2h-4"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  verified: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 14.8 5l3.7-.3.8 3.6 3.2 1.9-1.9 3.2.3 3.7-3.6.8-1.9 3.2-3.4-1.4-3.4 1.4-1.9-3.2-3.6-.8.3-3.7-1.9-3.2 3.2-1.9.8-3.6 3.7.3L12 2.5zm-1.1 12.6 5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>',
 };
 
-// Food doodles (line-art) for the gold promo banner — AGENTS.md 6.1 pkt 5
-const DOODLES = `
-<svg class="kv-hero-promo__doodles" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <g transform="translate(18 20)"><circle cx="14" cy="14" r="12"/><path d="M14 2v24M2 14h24"/></g>
-  <g transform="translate(250 14)"><path d="M4 26c0-12 8-22 18-22 0 12-8 22-18 22z"/><path d="M4 26 18 10"/></g>
-  <g transform="translate(140 150)"><path d="M2 12h30l-3 12H5z"/><path d="M8 12c0-6 4-10 9-10s9 4 9 10"/></g>
-  <g transform="translate(296 120)"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="3"/></g>
-  <g transform="translate(40 150)"><path d="M2 2c8 0 14 6 14 14S10 30 2 30"/><path d="M8 8l6-6M10 14l8-4"/></g>
-  <g transform="translate(200 70)"><path d="M10 2v28M4 6c0 6 12 6 12 0"/></g>
-  <g transform="translate(96 76)"><ellipse cx="14" cy="10" rx="12" ry="7"/><path d="M6 14l-2 10M22 14l2 10"/></g>
-</svg>`;
-
-function media(src, emoji, cls = "") {
+function media(src, _unused = "", cls = "") {
   return `<div class="kv-media ${cls}">
-    <span class="kv-media__emoji" aria-hidden="true">${emoji || ""}</span>
+    <span class="kv-media__placeholder" aria-hidden="true">${ICONS.plate}</span>
     <img src="${src}" alt="" loading="lazy" onerror="this.remove()" />
   </div>`;
 }
 
-function avatarColors(i) {
-  return ["#e879a0", "#38bdf8", "#22c55e", "#f97316", "#a78bfa"][i % 5];
-}
-
-/* ---------- Sections ---------- */
-
-function headerHTML() {
-  return `
-  <header class="kv-home-header">
-    <h1 class="kv-home-header__hello">Cześć, <span>${user.firstName}</span> 👋</h1>
-    <div class="kv-header-actions">
-      <button class="kv-profile-btn" aria-label="Profil" data-action="open-profile">${user.initials}</button>
-    </div>
-  </header>`;
-}
+/* ---------- State ---------- */
 
 const DAYS_STORAGE_KEY = "kv_diet_days_v1";
 const ADDONS_STORAGE_KEY = "kv_courier_addons_v1";
@@ -75,8 +69,8 @@ let checkoutCloseTimer = null;
 let lastAddedAddon = null;
 let lastAddedTimer = null;
 let deliveriesTab = "diet"; // "diet" | "addons"
-let activeNavTab = "home"; // "home" | "shop" | "community" | "profile"
-let shopCategory = "all"; // "all" | "addons-desery" | "addons-boxy" | "addons-napoje" | "addons-swieta"
+let activeNavTab = "home"; // "home" | "diet" | "shop" | "profile"
+let shopCategory = "all";
 let shopCart = []; // [{ itemId, qty }]
 
 let dietProgram = "menu-choice"; // "menu-choice" | "ready-diet"
@@ -84,7 +78,7 @@ let dietReadyFilter = "all";
 const expandedDietIds = new Set();
 let selectedCity = user.city;
 let cityPickerOpen = false;
-let dietConfigState = null; // { program, item, kcal, meals, days, step, method, blikCode, blikError, orderRef }
+let dietConfigState = null;
 let dietSheetCloseTimer = null;
 let dietPayTimer = null;
 let profileTab = "account"; // "account" | "progress"
@@ -92,12 +86,12 @@ let notifEnabled = true;
 let ordersSheetCloseTimer = null;
 
 const BOT_QUICK_PROMPTS = [
-  "🎧 Połącz z konsultantem",
-  "🥗 Dobierz mi kalorie i dietę",
-  "🍱 Co dziś mam w menu?",
-  "🍰 Poleć lekki deser ze Sklepu",
-  "🐷 Jak wydać punkty ze Skarbonki?",
-  "🚚 Zmień miasto lub termin dostawy",
+  "Połącz z konsultantem",
+  "Dobór kalorii i diety",
+  "Dzisiejsze menu i makro",
+  "Desery bez cukru ze sklepu",
+  "Punkty w Skarbonce",
+  "Zmiana miasta dostawy",
 ];
 let botMode = "ai"; // "ai" | "connecting" | "human"
 let botMessages = [];
@@ -122,14 +116,31 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+/* ---------- Header ---------- */
+
+function headerHTML() {
+  return `
+  <header class="kv-home-header">
+    <div class="kv-home-header__titles">
+      <h1 class="kv-home-header__hello">Cześć, ${user.firstName}</h1>
+      <p class="kv-home-header__sub">Dostawa: ${selectedCity}</p>
+    </div>
+    <div class="kv-header-actions">
+      <button class="kv-profile-btn" aria-label="Profil" data-action="open-profile">${user.initials}</button>
+    </div>
+  </header>`;
+}
+
+/* ---------- Loyalty Points & Coupons ---------- */
+
 const COINS_STORAGE_KEY = "kv_viking_coins_v1";
 const COUPONS_STORAGE_KEY = "kv_viking_coupons_v1";
 let qrCloseTimer = null;
 
 const VIKING_COUPONS = [
-  { id: "c-lemoniada", title: "Lemoniada z Collagenem", sub: "Odbierz w Viking Point lub z dietą", cost: 50, img: "/assets/img/addons/lemoniada-collagen.jpg", emoji: "🍋", tag: "HIT" },
-  { id: "c-sernik", title: "Sernik na zimno", sub: "Deser gratis za monety", cost: 120, img: "/assets/img/addons/sernik-limonkowy.jpg", emoji: "🍰", tag: "DESER" },
-  { id: "c-rabat20", title: "Rabat 20 zł na dietę", sub: "Zniżka na przedłużenie cateringu", cost: 200, img: "/assets/img/pkg-comfort.jpg", emoji: "💸", tag: "CATERING" },
+  { id: "c-lemoniada", title: "Lemoniada kolagenowa", sub: "Odbiór w Viking Point lub z dostawą", cost: 50, img: "/assets/img/addons/lemoniada-collagen.jpg", tag: "NAPÓJ" },
+  { id: "c-sernik", title: "Sernik na zimno z limonką", sub: "Deser dodawany do najbliższej dostawy", cost: 120, img: "/assets/img/addons/sernik-limonkowy.jpg", tag: "DESER" },
+  { id: "c-rabat20", title: "Zniżka 20 zł na dietę", sub: "Rabat na przedłużenie aktywnego planu", cost: 200, img: "/assets/img/pkg-comfort.jpg", tag: "RABAT" },
 ];
 
 function loadVikingCoins() {
@@ -191,18 +202,13 @@ function formatPolishDate(iso) {
   return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
 
-const SHOP_CAT_ICONS = {
-  "addons-desery": "🍰",
-  "addons-boxy": "🍣",
-  "addons-napoje": "🥤",
-  "addons-swieta": "🎄",
-};
+/* ---------- Shop Data & Cart ---------- */
 
 function getShopCategories() {
   const groups = stories
     .filter((s) => s.type === "addon-group")
-    .map((s) => ({ id: s.id, label: s.label, icon: SHOP_CAT_ICONS[s.id] || "🛍️" }));
-  return [{ id: "all", label: "Wszystkie", icon: "✨" }, ...groups];
+    .map((s) => ({ id: s.id, label: s.label }));
+  return [{ id: "all", label: "Wszystkie" }, ...groups];
 }
 
 function getShopProducts(catId = shopCategory) {
@@ -245,29 +251,31 @@ function getShopCartTotals() {
 }
 
 const DISH_RATINGS = {
-  b1: { pct: 96, reviews: "99+ opinii" },
-  b2: { pct: 94, reviews: "99+ opinii" },
-  sb1: { pct: 95, reviews: "99+ opinii" },
-  sb2: { pct: 97, reviews: "99+ opinii" },
-  l1: { pct: 97, reviews: "99+ opinii" },
-  l2: { pct: 98, reviews: "99+ opinii" },
-  l3: { pct: 93, reviews: "64 opinie" },
-  sn1: { pct: 96, reviews: "99+ opinii" },
-  sn2: { pct: 92, reviews: "48 opinii" },
-  d1: { pct: 95, reviews: "99+ opinii" },
-  d2: { pct: 97, reviews: "99+ opinii" },
+  b1: { pct: 96, reviews: "99+ ocen" },
+  b2: { pct: 94, reviews: "99+ ocen" },
+  sb1: { pct: 95, reviews: "99+ ocen" },
+  sb2: { pct: 97, reviews: "99+ ocen" },
+  l1: { pct: 97, reviews: "99+ ocen" },
+  l2: { pct: 98, reviews: "99+ ocen" },
+  l3: { pct: 93, reviews: "64 oceny" },
+  sn1: { pct: 96, reviews: "99+ ocen" },
+  sn2: { pct: 92, reviews: "48 ocen" },
+  d1: { pct: 95, reviews: "99+ ocen" },
+  d2: { pct: 97, reviews: "99+ ocen" },
 };
 
 const PAYMENT_METHODS = [
-  { id: "Apple Pay", short: "Pay", icon: "", hint: "Face ID · Visa ••4821 · bez wpisywania danych", processing: "Potwierdzanie Apple Pay...", processingSub: "Autoryzacja Face ID" },
-  { id: "BLIK", short: "BLIK", icon: "📱", hint: "Kod 6-cyfrowy", processing: "Potwierdź w aplikacji banku...", processingSub: "Oczekiwanie na akceptację BLIK" },
-  { id: "Karta •••• 4821", short: "••4821", icon: "💳", hint: "Zapisana karta Visa •••• 4821 · szybka autoryzacja", processing: "Autoryzacja Visa ••4821...", processingSub: "Bezpieczna płatność 3D Secure" },
+  { id: "Apple Pay", short: "Apple Pay", icon: ICONS.wallet, hint: "Autoryzacja Face ID · karta Visa ••4821", processing: "Potwierdzanie Apple Pay...", processingSub: "Autoryzacja Face ID" },
+  { id: "BLIK", short: "BLIK", icon: ICONS.phone, hint: "6-cyfrowy kod z aplikacji banku", processing: "Potwierdź w aplikacji banku...", processingSub: "Oczekiwanie na akceptację BLIK" },
+  { id: "Karta •••• 4821", short: "••4821", icon: ICONS.card, hint: "Zapisana karta Visa •••• 4821", processing: "Autoryzacja karty Visa ••4821...", processingSub: "Weryfikacja płatności" },
 ];
+
+/* ---------- Scheduled Days & Addons ---------- */
 
 function dateStepHTML(pillsMarkup) {
   return `<div class="kv-story-date-step">
     <div class="kv-story-date-step__head">
-      <span>Wybierz datę zamówienia:</span>
+      <span>Wybierz dzień dostawy:</span>
       <button class="kv-story-date-step__cancel" data-action="cancel-date-step">Anuluj</button>
     </div>
     ${pillsMarkup}
@@ -405,11 +413,13 @@ function getPollProgress() {
   return { choices, done, total };
 }
 
+/* ---------- Home Sections ---------- */
+
 function storiesHTML() {
   const { done, total } = getPollProgress();
   const isComplete = done === total;
   return `
-  <div class="kv-section" style="margin-top:12px;">
+  <div class="kv-section" style="margin-top:10px;">
     <div class="kv-hscroll kv-story-strip">
       ${stories.map((s) => {
         const isPoll = s.type === "poll";
@@ -423,7 +433,7 @@ function storiesHTML() {
         return `
         <button class="kv-story ${cls}" data-story="${s.id}">
           <span class="kv-story__ring">
-            <span class="kv-story__inner" style="background:${s.bg || "linear-gradient(135deg,#ffd34d,#f5b800)"}">
+            <span class="kv-story__inner">
               ${s.text ? s.text : `<img src="${s.img}" alt="" onerror="this.remove()" />`}
             </span>
             ${badge}
@@ -444,7 +454,7 @@ function getDietMealsForDay(dayId) {
       meal.options[dayIdx % meal.options.length] ||
       meal.options[0];
     const macros = dishMacros[opt.id] || { kcal: opt.kcal, protein: 20, fat: 15, carbs: 40 };
-    const rating = DISH_RATINGS[opt.id] || { pct: 95, reviews: "99+ opinii" };
+    const rating = DISH_RATINGS[opt.id] || { pct: 95, reviews: "99+ ocen" };
     return { mealLabel: meal.label, opt, macros, rating };
   });
 }
@@ -459,6 +469,7 @@ function deliveriesCardHTML() {
     .filter(Boolean);
   const totalAddonQty = addons.reduce((s, x) => s + x.entry.qty, 0);
   const meals = getDietMealsForDay(day.id);
+  const dayKcal = meals.reduce((sum, m) => sum + m.macros.kcal, 0);
   const activeTab = addons.length > 0 ? deliveriesTab : "diet";
 
   return `
@@ -466,9 +477,9 @@ function deliveriesCardHTML() {
     <div class="kv-section__head">
       <div>
         <h2 class="kv-section__title">Twoje dostawy</h2>
-        <p class="kv-section__sub">Dieta ${plannedDayPoll.dietName} · ${day.short}</p>
+        <p class="kv-section__sub kv-tabular">Pakiet ${plannedDayPoll.dietName} · ${day.short} · ${fmtInt(dayKcal)} kcal</p>
       </div>
-      <button class="kv-link" data-action="open-addons">+ Dorzuć dodatek</button>
+      <button class="kv-link" data-action="open-addons">+ Dodaj produkt</button>
     </div>
 
     <div class="kv-hscroll kv-deliveries__days" role="tablist" aria-label="Dni aktywnej diety">
@@ -485,52 +496,47 @@ function deliveriesCardHTML() {
     ${addons.length > 0 ? `
       <div class="kv-deliv-switch" role="tablist" aria-label="Widok dostawy">
         <button class="kv-deliv-switch__btn ${activeTab === "diet" ? "is-active" : ""}" data-action="delivery-tab" data-tab-mode="diet" role="tab" aria-selected="${activeTab === "diet"}">
-          🍱 Dieta (${meals.length})
+          Posiłki (${meals.length})
         </button>
         <button class="kv-deliv-switch__btn ${activeTab === "addons" ? "is-active" : ""}" data-action="delivery-tab" data-tab-mode="addons" role="tab" aria-selected="${activeTab === "addons"}">
-          🛍️ Dodatki (${totalAddonQty})
+          Dodatki (${totalAddonQty})
         </button>
       </div>` : ""}
 
     ${activeTab === "diet" ? `
-      <div class="kv-hscroll kv-diet-strip kv-deliv-panel-in" aria-label="Posiłki w diecie na ${day.short}">
+      <div class="kv-deliv-agenda kv-deliv-panel-in" aria-label="Posiłki w diecie na ${day.short}">
         ${meals.map(({ mealLabel, opt, macros, rating }) => `
-          <article class="kv-diet-meal-card">
-            <div class="kv-diet-meal-card__top">
-              <span class="kv-diet-meal-card__meal">${mealLabel}</span>
-              <span class="kv-diet-meal-card__rating">👍 ${rating.pct}% <small>${rating.reviews}</small></span>
+          <article class="kv-agenda-row">
+            <div class="kv-agenda-row__thumb">
+              ${media(opt.img)}
             </div>
-            <div class="kv-diet-meal-card__mid">
-              <div class="kv-diet-meal-card__thumb">
-                ${media(opt.img, opt.emoji)}
-                <span class="kv-diet-meal-card__kcal">${macros.kcal} kcal</span>
-              </div>
-              <h4 class="kv-diet-meal-card__name">${opt.name}</h4>
+            <div class="kv-agenda-row__main">
+              <span class="kv-agenda-row__slot">${mealLabel}</span>
+              <h3 class="kv-agenda-row__name">${opt.name}</h3>
+              <span class="kv-agenda-row__macros">B ${macros.protein} g · W ${macros.carbs} g · T ${macros.fat} g</span>
             </div>
-            <div class="kv-diet-meal-card__foot">
-              <span class="kv-diet-meal-card__macros"><b>B</b> ${macros.protein}g · <b>W</b> ${macros.carbs}g · <b>T</b> ${macros.fat}g</span>
-              <span class="kv-tag">Dieta ${plannedDayPoll.dietName}</span>
+            <div class="kv-agenda-row__aside">
+              <span class="kv-agenda-row__kcal">${macros.kcal} kcal</span>
+              <span class="kv-agenda-row__rate">${rating.pct}% ocen</span>
             </div>
           </article>`).join("")}
       </div>` : `
-      <div class="kv-hscroll kv-diet-strip kv-deliv-panel-in" aria-label="Dodatki na ${day.short}">
+      <div class="kv-deliv-agenda kv-deliv-panel-in" aria-label="Dodatki na ${day.short}">
         ${addons.map(({ entry, item, groupLabel }) => {
           const isJustAdded = lastAddedAddon && lastAddedAddon.dayId === day.id && lastAddedAddon.itemId === entry.id;
           return `
-          <article class="kv-diet-meal-card ${isJustAdded ? "is-just-added" : ""}">
-            <div class="kv-diet-meal-card__top">
-              <span class="kv-diet-meal-card__meal">${groupLabel}</span>
-              ${entry.qty > 1 ? `<span class="kv-tag">×${entry.qty}</span>` : ""}
+          <article class="kv-agenda-row ${isJustAdded ? "is-just-added" : ""}">
+            <div class="kv-agenda-row__thumb">
+              ${media(item.img)}
             </div>
-            <div class="kv-diet-meal-card__mid">
-              <div class="kv-diet-meal-card__thumb">
-                ${media(item.img, item.emoji)}
-              </div>
-              <h4 class="kv-diet-meal-card__name">${item.name}</h4>
+            <div class="kv-agenda-row__main">
+              <span class="kv-agenda-row__slot">${groupLabel}</span>
+              <h3 class="kv-agenda-row__name">${item.name}</h3>
+              <span class="kv-agenda-row__macros">${item.meta}</span>
             </div>
-            <div class="kv-diet-meal-card__foot">
-              <span class="kv-diet-meal-card__macros">${item.meta}</span>
-              <span class="kv-tag">Dodatek</span>
+            <div class="kv-agenda-row__aside">
+              <span class="kv-agenda-row__kcal">${entry.qty} szt.</span>
+              <span class="kv-agenda-row__rate">Z dietą</span>
             </div>
           </article>`;
         }).join("")}
@@ -549,16 +555,15 @@ function refreshDeliveriesCard() {
 
 function heroHTML() {
   return `
-  <section class="kv-hero-promo" data-action="open-nye-boxes" role="button" tabindex="0" aria-label="Boxy Sylwestrowe — przejdź do sklepu">
-    ${DOODLES}
+  <section class="kv-hero-promo" data-action="open-nye-boxes" role="button" tabindex="0" aria-label="Zestawy sylwestrowe — przejdź do sklepu">
     <div class="kv-hero-promo__content">
-      <span class="kv-hero-promo__eyebrow">🥂 SYLWESTER 2026</span>
-      <h2 class="kv-hero-promo__title">Boxy Sylwestrowe</h2>
-      <p class="kv-hero-promo__sub">Sushi &amp; Croissant od 60&nbsp;zł</p>
-      <span class="kv-hero-promo__cta">Zobacz boxy ${ICONS.arrow}</span>
+      <span class="kv-hero-promo__eyebrow">Oferta sezonowa</span>
+      <h2 class="kv-hero-promo__title">Zestawy sylwestrowe</h2>
+      <p class="kv-hero-promo__sub">Boxy sushi i maślane croissanty od 60 zł</p>
+      <span class="kv-hero-promo__cta">Zobacz zestawy ${ICONS.arrow}</span>
     </div>
     <div class="kv-hero-promo__img">
-      <img src="/assets/img/addons/sushi-mix.jpg" alt="Boxy Sylwestrowe" onerror="this.remove()" />
+      <img src="/assets/img/addons/sushi-mix.jpg" alt="Zestawy sylwestrowe" onerror="this.remove()" />
     </div>
   </section>`;
 }
@@ -568,14 +573,14 @@ function goalsHTML() {
   <section class="kv-section">
     <div class="kv-section__head">
       <div>
-        <h2 class="kv-section__title">Wybierz swój pakiet</h2>
-        <p class="kv-section__sub">Dopasuj dietę do celu — zmienisz ją w każdej chwili</p>
+        <h2 class="kv-section__title">Pakiety z wyborem menu</h2>
+        <p class="kv-section__sub">Dopasuj kaloryczność i dni dostawy</p>
       </div>
     </div>
     <div class="kv-hscroll kv-goals">
       ${goals.map((g, i) => `
         <button class="kv-pill-category ${i === 0 ? "is-active" : ""}" data-goal="${g.id}">
-          <span>${g.icon}</span>${g.label}
+          ${g.label}
         </button>`).join("")}
     </div>
     <div class="kv-hscroll" id="kv-packages">
@@ -586,11 +591,10 @@ function goalsHTML() {
 
 function packageCardHTML(p) {
   const discount = Math.round((1 - p.price / p.oldPrice) * 100);
-  const avatars = ["AK", "MW", "PZ"].map((a, i) => `<i style="background:${avatarColors(i + p.dishes)}">${a}</i>`).join("");
   return `
   <article class="kv-package-card ${p.featured ? "is-featured" : ""}" data-goals="${p.goals.join(" ")}" data-package="${p.id}">
     <div class="kv-package-card__media kv-media">
-      <span class="kv-media__emoji" aria-hidden="true">${p.emoji}</span>
+      <span class="kv-media__placeholder" aria-hidden="true">${ICONS.plate}</span>
       <img src="${p.img}" alt="Pakiet ${p.name}" loading="lazy" onerror="this.remove()" />
       <span class="kv-badge kv-badge--glass">${p.badge}</span>
       <span class="kv-package-card__discount">-${discount}%</span>
@@ -603,18 +607,19 @@ function packageCardHTML(p) {
     <div class="kv-package-card__body">
       <div class="kv-package-card__row">
         <h3 class="kv-package-card__name">${p.name}</h3>
-        <span class="kv-package-card__rating"><span>★</span> ${p.rating} <small>(${fmtInt(p.reviews)})</small></span>
+        <span class="kv-package-card__rating">${fmtPl(p.rating).replace("0", "")} <small>(${fmtInt(p.reviews)})</small></span>
       </div>
       <p class="kv-package-card__dishes"><b>${p.dishes}</b> dań dziennie do wyboru</p>
       <ul class="kv-package-card__perks">${p.perks.map((x) => `<li>${x}</li>`).join("")}</ul>
       <div class="kv-package-card__social">
-        <span class="kv-avatars">${avatars}</span>
-        🔥 ${fmtInt(p.weekly)} osób zamówiło w tym tygodniu
+        ${fmtInt(p.weekly)} zamówień w tym tygodniu
       </div>
       <button class="kv-btn-primary" data-action="choose" data-name="${p.name}">Wybierz pakiet ${ICONS.arrow}</button>
     </div>
   </article>`;
 }
+
+/* ---------- Nutrition & Health State ---------- */
 
 function loadFitatuState() {
   try {
@@ -646,7 +651,19 @@ function saveFitatuState(state) {
 
 function getNutritionTotals() {
   const choices = loadPollChoices();
-  return Object.values(choices).reduce(
+  const chosenIds = Object.values(choices);
+  if (chosenIds.length === 0) {
+    return getDietMealsForDay(selectedStoryDayId).reduce(
+      (acc, m) => ({
+        kcal: acc.kcal + m.macros.kcal,
+        protein: acc.protein + m.macros.protein,
+        fat: acc.fat + m.macros.fat,
+        carbs: acc.carbs + m.macros.carbs,
+      }),
+      { kcal: 0, protein: 0, fat: 0, carbs: 0 },
+    );
+  }
+  return chosenIds.reduce(
     (acc, dishId) => {
       const m = dishMacros[dishId];
       if (m) {
@@ -665,7 +682,7 @@ function sparklineSVG(values) {
   const min = Math.min(...values) - 0.2;
   const max = Math.max(...values) + 0.2;
   const w = 140;
-  const h = 28;
+  const h = 26;
   const pts = values.map((v, i) => {
     const x = (i / Math.max(1, values.length - 1)) * w;
     const y = h - ((v - min) / Math.max(0.1, max - min)) * (h - 6) - 3;
@@ -673,15 +690,15 @@ function sparklineSVG(values) {
   });
   const last = pts[pts.length - 1].split(",");
   return `<svg class="kv-sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    <polyline fill="none" stroke="var(--kv-green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
-    <circle cx="${last[0]}" cy="${last[1]}" r="3.2" fill="var(--kv-green)" />
+    <polyline fill="none" stroke="var(--kv-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
+    <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--kv-green)" />
   </svg>`;
 }
 
-function barsSVG(values, color) {
+function barsSVG(values, color = "var(--kv-ink)") {
   const max = Math.max(...values, 1);
   const w = 116;
-  const h = 34;
+  const h = 30;
   const gap = 5;
   const bw = (w - gap * (values.length - 1)) / values.length;
   return `<svg class="kv-bars-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">
@@ -690,24 +707,7 @@ function barsSVG(values, color) {
       const x = i * (bw + gap);
       const y = h - bh;
       const isLast = i === values.length - 1;
-      return `<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="3" fill="${color}" opacity="${isLast ? 1 : 0.35}" />`;
-    }).join("")}
-  </svg>`;
-}
-
-function ringsSVG(kcalPct, stepsPct, waterPct) {
-  const rings = [
-    { r: 40, pct: kcalPct, color: "var(--kv-gold)" },
-    { r: 30, pct: stepsPct, color: "#ef4444" },
-    { r: 20, pct: waterPct, color: "#0ea5e9" },
-  ];
-  return `<svg class="kv-health-rings__svg" viewBox="0 0 96 96" aria-hidden="true">
-    ${rings.map((ring) => {
-      const c = 2 * Math.PI * ring.r;
-      const dash = Math.min(1, Math.max(0, ring.pct / 100)) * c;
-      return `
-        <circle cx="48" cy="48" r="${ring.r}" fill="none" stroke="var(--kv-surface-alt)" stroke-width="7.5" />
-        <circle cx="48" cy="48" r="${ring.r}" fill="none" stroke="${ring.color}" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" />`;
+      return `<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="2.5" fill="${color}" opacity="${isLast ? 1 : 0.28}" />`;
     }).join("")}
   </svg>`;
 }
@@ -724,21 +724,24 @@ function getAllPaidAddons() {
   return rows;
 }
 
+/* ---------- Profile View ---------- */
+
 function profileViewHTML() {
   const totals = getNutritionTotals();
   const st = loadFitatuState();
   const coins = loadVikingCoins();
   const paidAddons = getAllPaidAddons();
   const standaloneOrders = loadStandaloneOrders();
+  const totalOrdersCount = 1 + paidAddons.length + standaloneOrders.length;
   const kcalPct = Math.min(100, Math.round((totals.kcal / weightGoal.kcalTarget) * 100));
-  const stepsPct = Math.min(100, Math.round((st.steps / weightGoal.stepsTarget) * 100));
   const waterPct = Math.min(100, Math.round((st.waterMl / weightGoal.waterTargetMl) * 100));
-  const delta = (st.currentWeight - weightGoal.startWeight).toFixed(1).replace(".", ",");
+  const deltaNum = st.currentWeight - weightGoal.startWeight;
+  const delta = `${deltaNum > 0 ? "+" : ""}${deltaNum.toFixed(1).replace(".", ",")}`;
   const isAccount = profileTab === "account";
   const macros = [
-    { label: "Białko", val: totals.protein, target: weightGoal.macrosTarget.protein, color: "var(--kv-gold)" },
-    { label: "Tłuszcze", val: totals.fat, target: weightGoal.macrosTarget.fat, color: "var(--kv-info)" },
-    { label: "Węgle", val: totals.carbs, target: weightGoal.macrosTarget.carbs, color: "var(--kv-green)" },
+    { label: "Białko", val: totals.protein, target: weightGoal.macrosTarget.protein, color: "var(--kv-ink)" },
+    { label: "Tłuszcze", val: totals.fat, target: weightGoal.macrosTarget.fat, color: "var(--kv-gold)" },
+    { label: "Węglowodany", val: totals.carbs, target: weightGoal.macrosTarget.carbs, color: "var(--kv-slate-badge)" },
   ];
 
   return `
@@ -754,8 +757,8 @@ function profileViewHTML() {
     <section class="kv-prof-hero" aria-label="Podsumowanie konta">
       <div class="kv-prof-hero__plan">
         <div>
-          <span class="kv-prof-hero__status"><i aria-hidden="true"></i>Aktywna dieta</span>
-          <div class="kv-prof-hero__title"><b>Dieta COMFORT</b> · 2000 kcal</div>
+          <span class="kv-prof-hero__status"><i aria-hidden="true"></i>Aktywny plan</span>
+          <div class="kv-prof-hero__title"><b>Pakiet COMFORT</b> · 2000 kcal</div>
           <p class="kv-prof-hero__sub">Dostawy do Pt 18.12 · ${selectedCity}</p>
         </div>
         <button class="kv-prof-hero__manage" data-action="open-diet-tab">Zmień ${ICONS.arrow}</button>
@@ -771,7 +774,7 @@ function profileViewHTML() {
         </button>
         <button data-action="profile-tab" data-tab-mode="progress">
           <b class="is-green">${delta} kg</b>
-          <small>Postęp</small>
+          <small>Masa ciała</small>
         </button>
       </div>
     </section>
@@ -782,7 +785,7 @@ function profileViewHTML() {
           Konto
         </button>
         <button class="kv-diet-switch__btn ${!isAccount ? "is-active" : ""}" data-action="profile-tab" data-tab-mode="progress" role="tab" aria-selected="${!isAccount}">
-          Postępy
+          Bilans i pomiary
         </button>
       </div>
     </div>
@@ -791,7 +794,7 @@ function profileViewHTML() {
       <section class="kv-prof-piggy" aria-label="Skarbonka i polecenia">
         <div class="kv-prof-piggy__top">
           <div>
-            <span class="kv-qr-wallet__eyebrow">Saldo skarbonki</span>
+            <span class="kv-qr-wallet__eyebrow">Saldo Skarbonki</span>
             <div class="kv-qr-wallet__bal">
               <b>${coins}</b> <span>pkt</span>
             </div>
@@ -805,7 +808,7 @@ function profileViewHTML() {
 
         <div class="kv-prof-ref">
           <div class="kv-prof-ref__info">
-            <span>🎁 Zaproś znajomych · <b>50 zł</b></span>
+            <span>Poleć znajomemu · <b>50 zł</b></span>
             <small>Kod polecający: <code>Nj2hp1</code></small>
           </div>
           <button class="kv-prof-ref__copy" data-action="copy-referral">Kopiuj</button>
@@ -816,41 +819,41 @@ function profileViewHTML() {
         <span class="kv-prof-group__label">Zamówienia i dostawy</span>
         <div class="kv-profile-list">
           <button class="kv-profile-row" data-action="open-orders-history">
-            <span class="kv-profile-row__left">📦 Historia zamówień</span>
-            <span class="kv-profile-row__right">${1 + paidAddons.length + standaloneOrders.length} poz. ›</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.receipt}</span>Historia zamówień</span>
+            <span class="kv-profile-row__right">${pluralPl(totalOrdersCount, "pozycja", "pozycje", "pozycji")} ›</span>
           </button>
           <button class="kv-profile-row" data-action="open-diet-tab">
-            <span class="kv-profile-row__left">📍 Adres dostawy</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.pin}</span>Miasto dostawy</span>
             <span class="kv-profile-row__right">${selectedCity} ›</span>
           </button>
           <button class="kv-profile-row" data-action="open-viking-map">
-            <span class="kv-profile-row__left">🏪 Mapa Viking Pointów</span>
-            <span class="kv-profile-row__right"><em class="kv-badge kv-badge--gold">${vikingPoints.length} punkty</em> ›</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.store}</span>Punkty stacjonarne Viking Point</span>
+            <span class="kv-profile-row__right"><em class="kv-badge kv-badge--gold">${pluralPl(vikingPoints.length, "punkt", "punkty", "punktów")}</em> ›</span>
           </button>
           <button class="kv-profile-row" data-action="profile-item" data-label="Metody płatności">
-            <span class="kv-profile-row__left">💳 Metody płatności</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.card}</span>Metody płatności</span>
             <span class="kv-profile-row__right">Apple Pay · ••4821 ›</span>
           </button>
-          <button class="kv-profile-row" data-action="profile-item" data-label="Faktury i vouchery">
-            <span class="kv-profile-row__left">🧾 Faktury i vouchery</span>
+          <button class="kv-profile-row" data-action="profile-item" data-label="Faktury i kody rabatowe">
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.file}</span>Faktury i kody rabatowe</span>
             <span class="kv-profile-row__right">›</span>
           </button>
         </div>
       </div>
 
       <div class="kv-prof-group">
-        <span class="kv-prof-group__label">Wsparcie i ustawienia</span>
+        <span class="kv-prof-group__label">Pomoc i ustawienia</span>
         <div class="kv-profile-list">
           <button class="kv-profile-row" data-action="open-viking-bot">
-            <span class="kv-profile-row__left">💬 Pomoc online</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.chat}</span>Pomoc online</span>
             <span class="kv-profile-row__right">›</span>
           </button>
           <button class="kv-profile-row" data-action="toggle-notif" role="switch" aria-checked="${notifEnabled}">
-            <span class="kv-profile-row__left">🔔 Powiadomienia o dostawach</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.bell}</span>Powiadomienia o dostawie</span>
             <span class="kv-ios-toggle ${notifEnabled ? "is-on" : ""}" aria-hidden="true"><i></i></span>
           </button>
           <button class="kv-profile-row" data-action="profile-item" data-label="Dane konta i zgody">
-            <span class="kv-profile-row__left">👤 Dane konta i zgody</span>
+            <span class="kv-profile-row__left"><span class="kv-profile-row__icon">${ICONS.user}</span>Dane konta i zgody</span>
             <span class="kv-profile-row__right">›</span>
           </button>
           <button class="kv-profile-row kv-profile-row--danger" data-action="profile-item" data-label="Wylogowanie">
@@ -859,116 +862,90 @@ function profileViewHTML() {
         </div>
       </div>
     ` : `
-      <section class="kv-health-rings" aria-label="Pierścienie zdrowia">
-        ${ringsSVG(kcalPct, stepsPct, waterPct)}
-        <div class="kv-health-rings__legend">
-          <div class="kv-ring-row">
-            <span class="kv-ring-row__label"><i class="kv-ring-row__dot" style="background:var(--kv-gold)"></i>Dieta</span>
-            <span class="kv-ring-row__val">${fmtInt(totals.kcal)} / ${fmtInt(weightGoal.kcalTarget)} kcal</span>
+      <section class="kv-nutrition-card" aria-label="Bilans kalorii i makroskładników">
+        <div class="kv-nutrition-card__head">
+          <span class="kv-nutrition-card__title">Bilans z diety · ${getSelectedDay().short}</span>
+          <button class="kv-link" data-action="pick-diet">Zmień kaloryczność</button>
+        </div>
+        <div class="kv-nutrition-card__main">
+          <div class="kv-nutrition-card__kcal">
+            <b>${fmtInt(totals.kcal)}</b><span>/ ${fmtInt(weightGoal.kcalTarget)} kcal</span>
           </div>
-          <div class="kv-ring-row">
-            <span class="kv-ring-row__label"><i class="kv-ring-row__dot" style="background:#ef4444"></i>Kroki</span>
-            <span class="kv-ring-row__val">${fmtInt(st.steps)} / ${fmtInt(weightGoal.stepsTarget)}</span>
-          </div>
-          <div class="kv-ring-row">
-            <span class="kv-ring-row__label"><i class="kv-ring-row__dot" style="background:#0ea5e9"></i>Woda</span>
-            <span class="kv-ring-row__val">${(st.waterMl / 1000).toFixed(2)} / 2.0 L</span>
-          </div>
+          <span class="kv-badge kv-badge--gold">${kcalPct}% planu</span>
+        </div>
+        <div class="kv-progress-track">
+          <div class="kv-progress-fill" style="width:${kcalPct}%"></div>
+        </div>
+        <div class="kv-macros-grid">
+          ${macros.map((m) => {
+            const pct = Math.min(100, Math.round((m.val / m.target) * 100));
+            return `<div class="kv-macro">
+              <div class="kv-macro__head"><span>${m.label}</span><span>${m.val}/${m.target} g</span></div>
+              <div class="kv-macro__bar"><span style="width:${pct}%;background:${m.color}"></span></div>
+            </div>`;
+          }).join("")}
         </div>
       </section>
 
-      <div class="kv-section kv-prof-progress-head">
-        <div class="kv-section__head">
-          <h2 class="kv-section__title">Dzisiejszy cel</h2>
-          <button class="kv-link" data-action="pick-diet">Dobierz dietę →</button>
+      <section class="kv-metrics-group" aria-label="Pomiary dzienne">
+        <div class="kv-metric-row">
+          <div class="kv-metric-row__info">
+            <span class="kv-metric-row__label">Masa ciała · cel ${weightGoal.targetWeight.toFixed(1).replace(".", ",")} kg</span>
+            <div class="kv-metric-row__val">
+              <b>${st.currentWeight.toFixed(1).replace(".", ",")} kg</b>
+              <span class="kv-metric-row__delta">${delta} kg</span>
+            </div>
+          </div>
+          <div class="kv-metric-row__controls">
+            <div class="kv-metric-row__chart">${sparklineSVG(st.history)}</div>
+            <div class="kv-mini-stepper">
+              <button data-action="weight-minus" aria-label="Zmniejsz wagę">−</button>
+              <button data-action="weight-plus" aria-label="Zwiększ wagę">+</button>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="kv-health-stack">
-        <article class="kv-health-card">
-          <div class="kv-health-card__head">
-            <span class="kv-health-card__cat" style="color:var(--kv-gold-text)">🔥 Żywienie i Makro</span>
-            <span class="kv-health-card__time">Plan 14.12 ›</span>
-          </div>
-          <div class="kv-health-card__body">
-            <div class="kv-health-card__val"><b>${fmtInt(totals.kcal)}</b><span>/ ${fmtInt(weightGoal.kcalTarget)} kcal</span></div>
-            <span class="kv-badge kv-badge--green">${kcalPct}% celu</span>
-          </div>
-          <div class="kv-macros-grid">
-            ${macros.map((m) => {
-              const pct = Math.min(100, Math.round((m.val / m.target) * 100));
-              return `<div class="kv-macro">
-                <div class="kv-macro__head"><span>${m.label}</span><span>${m.val}/${m.target}g</span></div>
-                <div class="kv-macro__bar"><span style="width:${pct}%;background:${m.color}"></span></div>
-              </div>`;
-            }).join("")}
-          </div>
-        </article>
-
-        <article class="kv-health-card">
-          <div class="kv-health-card__head">
-            <span class="kv-health-card__cat" style="color:var(--kv-green)">⚖️ Masa ciała</span>
-            <span class="kv-health-card__time">Cel ${weightGoal.targetWeight.toFixed(1)} kg · BMI ${weightGoal.bmi} ›</span>
-          </div>
-          <div class="kv-health-card__body">
-            <div>
-              <div class="kv-health-card__val"><b>${st.currentWeight.toFixed(1)}</b><span>kg</span></div>
-              <div class="kv-health-card__sub" style="color:var(--kv-green);font-weight:700;">${delta} kg od startu</div>
-            </div>
-            <div class="kv-health-actions">
-              <div class="kv-health-card__chart">${sparklineSVG(st.history)}</div>
-              <div class="kv-mini-stepper">
-                <button data-action="weight-minus" aria-label="Zmniejsz wagę">−</button>
-                <button data-action="weight-plus" aria-label="Zwiększ wagę">+</button>
-              </div>
+        <div class="kv-metric-row">
+          <div class="kv-metric-row__info">
+            <span class="kv-metric-row__label">Nawodnienie · ${waterPct}% celu</span>
+            <div class="kv-metric-row__val">
+              <b>${(st.waterMl / 1000).toFixed(2).replace(".", ",")} l</b>
+              <span>/ 2,00 l</span>
             </div>
           </div>
-        </article>
-
-        <article class="kv-health-card">
-          <div class="kv-health-card__head">
-            <span class="kv-health-card__cat" style="color:#dc2626">👟 Aktywność i Kroki</span>
-            <span class="kv-health-card__time">Ostatnie 7 dni ›</span>
+          <div class="kv-metric-row__controls">
+            <button class="kv-metric-action-btn" data-action="add-water">+250 ml</button>
           </div>
-          <div class="kv-health-card__body">
-            <div>
-              <div class="kv-health-card__val"><b>${fmtInt(st.steps)}</b><span>kroków</span></div>
-              <div class="kv-health-card__sub">Cel: ${fmtInt(weightGoal.stepsTarget)} kroków</div>
-            </div>
-            <div class="kv-health-actions">
-              <div class="kv-health-card__chart">${barsSVG(st.stepsWeek, "#ef4444")}</div>
-              <button class="kv-health-pill-btn kv-health-pill-btn--steps" data-action="add-steps">+1000</button>
+        </div>
+
+        <div class="kv-metric-row">
+          <div class="kv-metric-row__info">
+            <span class="kv-metric-row__label">Kroki · ostatnie 7 dni</span>
+            <div class="kv-metric-row__val">
+              <b>${fmtInt(st.steps)}</b>
+              <span>/ ${fmtInt(weightGoal.stepsTarget)}</span>
             </div>
           </div>
-        </article>
-
-        <article class="kv-health-card">
-          <div class="kv-health-card__head">
-            <span class="kv-health-card__cat" style="color:#0284c7">💧 Nawodnienie</span>
-            <span class="kv-health-card__time">${waterPct}% celu ›</span>
+          <div class="kv-metric-row__controls">
+            <div class="kv-metric-row__chart">${barsSVG(st.stepsWeek)}</div>
+            <button class="kv-metric-action-btn" data-action="add-steps">+1000</button>
           </div>
-          <div class="kv-health-card__body">
-            <div>
-              <div class="kv-health-card__val"><b>${(st.waterMl / 1000).toFixed(2)}</b><span>/ 2.0 L</span></div>
+        </div>
+
+        <div class="kv-metric-row">
+          <div class="kv-metric-row__info">
+            <span class="kv-metric-row__label">Sen · ostatnia noc</span>
+            <div class="kv-metric-row__val">
+              <b>${weightGoal.sleepHours}</b>
             </div>
-            <button class="kv-health-pill-btn kv-health-pill-btn--water" data-action="add-water">+ 250 ml 💧</button>
           </div>
-          <div class="kv-progress-track"><div class="kv-progress-fill" style="width:${waterPct}%;background:#0ea5e9"></div></div>
-        </article>
-
-        <article class="kv-health-card">
-          <div class="kv-health-card__head">
-            <span class="kv-health-card__cat" style="color:#6366f1">😴 Sen i Regeneracja</span>
-            <span class="kv-health-card__time">Dzisiejsza noc ›</span>
+          <div class="kv-metric-row__controls">
+            <span class="kv-tag">Jakość ${weightGoal.sleepQuality}%</span>
           </div>
-          <div class="kv-health-card__body">
-            <div class="kv-health-card__val"><b>${weightGoal.sleepHours}</b></div>
-            <span class="kv-badge kv-badge--green">${weightGoal.sleepQuality}% jakości</span>
-          </div>
-        </article>
-      </div>
+        </div>
+      </section>
     `}
-    <p class="kv-footnote">Kuchnia Vikinga · v4.0.0</p>
+    <p class="kv-footnote">Kuchnia Vikinga · wersja 4.0</p>
   </div>`;
 }
 
@@ -993,7 +970,7 @@ function openOrdersHistory() {
       <div class="kv-checkout-sheet__head">
         <div>
           <h3>Historia zamówień</h3>
-          <p>Aktywne plany, dodatki i zamówienia własne · ${selectedCity}</p>
+          <p>Aktywne plany i zamówienia ze sklepu · ${selectedCity}</p>
         </div>
         <button class="kv-checkout-sheet__close" data-action="close-orders-history" aria-label="Zamknij">×</button>
       </div>
@@ -1001,11 +978,11 @@ function openOrdersHistory() {
       <div class="kv-checkout-sheet__body">
         <div class="kv-orders-list">
           <div class="kv-order-item is-primary">
-            ${media("/assets/img/pkg-comfort.jpg", "🍱")}
+            ${media("/assets/img/pkg-comfort.jpg")}
             <div class="kv-order-item__info">
               <div class="kv-order-item__top">
-                <b>Dieta COMFORT · 2000 kcal</b>
-                <span class="kv-badge kv-badge--green">Aktywna</span>
+                <b>Pakiet COMFORT · 2000 kcal</b>
+                <span class="kv-badge kv-badge--green">Aktywny</span>
               </div>
               <p>5 posiłków · Pon 14.12 – Pt 18.12</p>
               <strong>354,95 zł</strong>
@@ -1020,32 +997,32 @@ function openOrdersHistory() {
               : `${firstItem.name}${totalQty > 1 ? ` × ${totalQty}` : ""}`;
             return `
             <div class="kv-order-item">
-              ${media(firstItem.img, firstItem.emoji || "📦")}
+              ${media(firstItem.img)}
               <div class="kv-order-item__info">
                 <div class="kv-order-item__top">
                   <b>${title}</b>
                   <strong>${fmtPl(ord.total)} zł</strong>
                 </div>
-                <p>📅 Kurier (${ord.city}) · ${ord.dateLabel}</p>
+                <p>Kurier (${ord.city}) · ${ord.dateLabel}</p>
               </div>
             </div>`;
           }).join("")}
 
           ${paidAddons.map((entry) => `
             <div class="kv-order-item">
-              ${media(entry.item.img, entry.item.emoji)}
+              ${media(entry.item.img)}
               <div class="kv-order-item__info">
                 <div class="kv-order-item__top">
                   <b>${entry.item.name}${entry.qty > 1 ? ` × ${entry.qty}` : ""}</b>
                   <strong>${fmtPl(entry.item.price * entry.qty)} zł</strong>
                 </div>
-                <p>🚚 Z dietą · ${entry.day.short}</p>
+                <p>Dostawa z dietą · ${entry.day.short}</p>
               </div>
             </div>`).join("")}
 
           ${paidAddons.length === 0 && standaloneOrders.length === 0 ? `
             <div class="kv-orders-empty">
-              Brak dodatkowych produktów ze sklepu — możesz dorzucić je do dostawy diety lub zamówić na wybrany termin.
+              Brak dodatkowych zamówień ze sklepu. Produkty możesz dołączyć bezpłatnie do dostawy diety lub zamówić na wybrany dzień.
             </div>` : ""}
         </div>
       </div>
@@ -1072,12 +1049,14 @@ function closeOrdersHistory() {
   }, 260);
 }
 
+/* ---------- Secondary Section Templates ---------- */
+
 function trustHTML() {
   return `
   <div class="kv-trust" aria-label="Opinie klientów">
-    <div class="kv-trust__item"><b>${trust.rating} <span>★</span></b><small>średnia ocena</small></div>
-    <div class="kv-trust__item"><b>${trust.reviews}</b><small>opinii klientów</small></div>
-    <div class="kv-trust__item"><b>${trust.recommend}%</b><small>poleca znajomym</small></div>
+    <div class="kv-trust__item"><b>${String(trust.rating).replace(".", ",")}</b><small>średnia ocena</small></div>
+    <div class="kv-trust__item"><b>${trust.reviews}</b><small>ocen klientów</small></div>
+    <div class="kv-trust__item"><b>${trust.recommend}%</b><small>stałych zamówień</small></div>
   </div>`;
 }
 
@@ -1087,22 +1066,22 @@ function dishesHTML() {
     <div class="kv-section__head">
       <div>
         <h2 class="kv-section__title">Dziś w menu</h2>
-        <p class="kv-section__sub">Piątek · ponad 15 dań do wyboru</p>
+        <p class="kv-section__sub">Piątek · przykładowe dania z pakietów</p>
       </div>
-      <button class="kv-link" data-action="menu">Całe menu →</button>
+      <button class="kv-link" data-action="menu">Pełne menu</button>
     </div>
     <div class="kv-hscroll">
       ${dishes.map((d) => `
         <article class="kv-dish-card">
-          <div class="kv-media kv-media--light" style="aspect-ratio:4/3;border-radius:14px;">
-            <span class="kv-media__emoji" aria-hidden="true">${d.emoji}</span>
+          <div class="kv-media kv-media--light" style="aspect-ratio:4/3;border-radius:10px;">
+            <span class="kv-media__placeholder" aria-hidden="true">${ICONS.plate}</span>
             <img src="${d.img}" alt="" loading="lazy" onerror="this.remove()" />
-            <span class="kv-badge kv-badge--glass" style="position:absolute;z-index:2;left:6px;bottom:6px;">🔥 ${d.kcal} kcal</span>
+            <span class="kv-badge kv-badge--glass" style="position:absolute;z-index:2;left:6px;bottom:6px;">${d.kcal} kcal</span>
           </div>
           <h3 class="kv-dish-card__name">${d.name}</h3>
           <div class="kv-dish-card__foot">
             <span class="kv-tag">${d.tag}</span>
-            <span class="kv-rating-green">👍 ${d.rating}%</span>
+            <span class="kv-rating-green">${d.rating}% ocen</span>
           </div>
         </article>`).join("")}
     </div>
@@ -1114,48 +1093,50 @@ function communityHTML() {
   <section class="kv-section">
     <div class="kv-section__head">
       <div>
-        <h2 class="kv-section__title">Społeczność Vikinga</h2>
-        <p class="kv-section__sub">Prawdziwe efekty naszych klientów</p>
+        <h2 class="kv-section__title">Opinie klientów</h2>
+        <p class="kv-section__sub">Relacje osób korzystających z cateringu</p>
       </div>
-      <button class="kv-link" data-action="community">Więcej →</button>
+      <button class="kv-link" data-action="community">Więcej</button>
     </div>
     <div class="kv-tabs" role="tablist">
-      <button class="is-active" data-tab="foryou">Dla Ciebie</button>
-      <button data-tab="following">Obserwowani</button>
-      <button data-tab="challenge">#vikingchallenge</button>
+      <button class="is-active" data-tab="foryou">Najnowsze</button>
+      <button data-tab="following">Obserwowane</button>
+      <button data-tab="challenge">Redukcja</button>
     </div>
     ${posts.map((p) => `
       <article class="kv-post" data-post="${p.id}">
         <div class="kv-post__head">
           <span class="kv-avatar" style="background:${p.color}">${p.initials}</span>
           <div class="kv-post__who">
-            <b>${p.author} ${p.verified ? '<span class="kv-verified">✔</span>' : ""}</b>
+            <b>${p.author} ${p.verified ? `<span class="kv-verified">${ICONS.verified}</span>` : ""}</b>
             <small>${p.meta} · ${p.time}</small>
           </div>
         </div>
         <div class="kv-post__media kv-media">
-          <span class="kv-media__emoji" aria-hidden="true">🍱</span>
+          <span class="kv-media__placeholder" aria-hidden="true">${ICONS.plate}</span>
           <img src="${p.img}" alt="" loading="lazy" onerror="this.remove()" />
-          <span class="kv-badge kv-badge--glass">🍽 ${p.diet}</span>
-          <span class="kv-badge kv-badge--dark">🔥 ${p.kcal}</span>
+          <span class="kv-badge kv-badge--glass">${p.diet}</span>
+          <span class="kv-badge kv-badge--dark">${p.kcal}</span>
         </div>
         <p class="kv-post__text">${p.text} ${p.tags.map((t) => `<span class="kv-hashtag">${t}</span>`).join(" ")}</p>
         <div class="kv-post__foot">
           <button class="kv-react" data-action="like" data-count="${p.likes}" aria-label="Polub">${ICONS.heart}<span>${p.likes}</span></button>
           <button class="kv-react" data-action="comments" aria-label="Komentarze">${ICONS.comment}<span>${p.comments}</span></button>
           <button class="kv-react" data-action="share" aria-label="Udostępnij">${ICONS.share}</button>
-          <button class="kv-btn-ghost" data-action="choose" data-name="${p.diet}">Zamów tę dietę</button>
+          <button class="kv-btn-ghost" data-action="choose" data-name="${p.diet}">Sprawdź pakiet</button>
         </div>
       </article>`).join("")}
   </section>`;
 }
+
+/* ---------- Shop Cards & Home Carousels ---------- */
 
 function shopProductCardHTML(p, extraClass = "") {
   const cartQty = getCartQty(p.id);
   return `
     <article class="kv-shop-card ${extraClass} ${cartQty > 0 ? "is-in-cart" : ""}">
       <div class="kv-shop-card__media">
-        ${media(p.img, p.emoji)}
+        ${media(p.img)}
         ${cartQty > 0 ? `
           <div class="kv-shop-stepper">
             <button data-action="shop-dec" data-item="${p.id}" aria-label="Usuń 1">−</button>
@@ -1172,8 +1153,8 @@ function shopProductCardHTML(p, extraClass = "") {
 
 function homeShopCarouselsHTML() {
   const sections = [
-    { id: "addons-desery", title: "Desery & Lunch", sub: "Słodkie fit dodatki i szybki lunch" },
-    { id: "addons-boxy", title: "Boxy & Sushi", sub: "Gotowe zestawy na spotkania i Sylwestra" },
+    { id: "addons-desery", title: "Desery i lunch", sub: "Porcje bez dodatku cukru oraz kanapki na ciepło" },
+    { id: "addons-boxy", title: "Boxy i sushi", sub: "Zestawy 12–30 szt. na spotkania i do biura" },
   ];
   return `
   <div id="kv-home-carousels">
@@ -1186,7 +1167,7 @@ function homeShopCarouselsHTML() {
             <h2 class="kv-section__title">${sec.title}</h2>
             <p class="kv-section__sub">${sec.sub}</p>
           </div>
-          <button class="kv-link" data-action="open-shop-cat" data-cat="${sec.id}">Wszystkie →</button>
+          <button class="kv-link" data-action="open-shop-cat" data-cat="${sec.id}">Wszystkie</button>
         </div>
         <div class="kv-hscroll kv-home-prod-track" aria-label="${sec.title}">
           ${items.map((p) => shopProductCardHTML(p, "kv-shop-card--carousel")).join("")}
@@ -1212,15 +1193,31 @@ function refreshHomeCarousels() {
 function referralHTML() {
   return `
   <section class="kv-referral">
-    <div class="kv-referral__icon">🎁</div>
-    <div>
-      <h3>Poleć znajomemu, zgarnij <span>50 zł</span></h3>
-      <p>Twój znajomy dostaje 50 zł na start, a Ty 50 zł do Skarbonki.</p>
+    <div class="kv-referral__top">
+      <div>
+        <h3>50 zł za polecenie</h3>
+        <p>Znajomy otrzymuje 50 zł zniżki na pierwsze zamówienie, a Ty 50 zł w punktach Skarbonki.</p>
+      </div>
+    </div>
+    <div class="kv-referral__actions">
+      <span class="kv-referral__code">Kod: <code>Nj2hp1</code></span>
       <button class="kv-btn-ghost" data-action="refer">Udostępnij link ${ICONS.share.replace("<svg", '<svg width="14" height="14"')}</button>
     </div>
   </section>
-  <p class="kv-footnote">Kuchnia Vikinga · catering dietetyczny z dostawą pod drzwi</p>`;
+  <p class="kv-footnote">Kuchnia Vikinga · dostawy nocne i poranne pod drzwi</p>`;
 }
+
+function homeViewHTML() {
+  return `
+    ${headerHTML()}
+    ${storiesHTML()}
+    ${deliveriesCardHTML()}
+    ${heroHTML()}
+    ${homeShopCarouselsHTML()}
+    ${referralHTML()}`;
+}
+
+/* ---------- Sklep View ---------- */
 
 function shopViewHTML() {
   const categories = getShopCategories();
@@ -1230,7 +1227,7 @@ function shopViewHTML() {
     <header class="kv-shop-header">
       <div>
         <h1 class="kv-shop-header__title">Sklep</h1>
-        <p class="kv-shop-header__sub">Dodatki do dostawy kuriera · 0 zł</p>
+        <p class="kv-shop-header__sub">Bezpłatna dostawa z aktywną dietą</p>
       </div>
       <button class="kv-profile-btn" aria-label="Profil" data-action="open-profile">${user.initials}</button>
     </header>
@@ -1239,7 +1236,7 @@ function shopViewHTML() {
       <div class="kv-hscroll kv-shop-cats" role="tablist" aria-label="Kategorie sklepu">
         ${categories.map((c) => `
           <button class="kv-pill-category ${c.id === shopCategory ? "is-active" : ""}" data-action="shop-cat" data-cat="${c.id}" role="tab" aria-selected="${c.id === shopCategory}">
-            <span>${c.icon}</span>${c.label}
+            ${c.label}
           </button>`).join("")}
       </div>
     </section>
@@ -1250,6 +1247,8 @@ function shopViewHTML() {
   </div>`;
 }
 
+/* ---------- Dieta View & Configurator ---------- */
+
 function getFilteredReadyDiets(catId = dietReadyFilter) {
   if (catId === "all") return readyDiets;
   return readyDiets.filter((d) => d.cats.includes(catId));
@@ -1259,14 +1258,12 @@ function dietViewHTML() {
   const isMenu = dietProgram === "menu-choice";
   const perks = isMenu
     ? [
-        "Kilka dań do wyboru w ramach posiłku",
-        "Możliwość zmiany przy zamówieniu i w aplikacji",
-        "Darmowe wymiany w cenie",
+        "Codzienny wybór spośród 8 do 40 dań w zależności od pakietu",
+        "Wymiana poszczególnych posiłków w aplikacji bez dopłat",
       ]
     : [
-        `Aż ${readyDiets.length} zbilansowanych diet`,
-        "Przygotowany przez najlepszych dietetyków Kuchni Vikinga",
-        "Najniższa cena zestawu",
+        `${readyDiets.length} stałych jadłospisów układanych przez dietetyków`,
+        "Niższa stawka dzienna niż w pakietach z wyborem dań",
       ];
   const filteredReady = getFilteredReadyDiets();
 
@@ -1275,7 +1272,7 @@ function dietViewHTML() {
     <header class="kv-shop-header">
       <div>
         <h1 class="kv-shop-header__title">Dieta</h1>
-        <p class="kv-shop-header__sub">Dopasuj catering do swojego celu</p>
+        <p class="kv-shop-header__sub">Pakiety z wyborem dań i stałe jadłospisy</p>
       </div>
       <button class="kv-profile-btn" aria-label="Profil" data-action="open-profile">${user.initials}</button>
     </header>
@@ -1283,10 +1280,10 @@ function dietViewHTML() {
     <div class="kv-city-bar">
       <div class="kv-city-bar__row">
         <div class="kv-city-bar__info">
-          <span class="kv-step-check" aria-hidden="true">✓</span>
+          <span class="kv-city-bar__pin" aria-hidden="true">${ICONS.pin}</span>
           <span>Miasto dostawy: <b>${selectedCity}</b></span>
         </div>
-        <button class="kv-city-bar__btn" data-action="toggle-city-picker">${cityPickerOpen ? "Gotowe" : "Zmień ✎"}</button>
+        <button class="kv-city-bar__btn" data-action="toggle-city-picker">${cityPickerOpen ? "Gotowe" : "Zmień"}</button>
       </div>
       ${cityPickerOpen ? `
         <div class="kv-city-chips" role="listbox" aria-label="Wybierz miasto dostawy">
@@ -1307,7 +1304,7 @@ function dietViewHTML() {
       </div>
 
       <ul class="kv-diet-perks">
-        ${perks.map((txt) => `<li><span class="kv-diet-perks__arrow" aria-hidden="true">→</span><span>${txt}</span></li>`).join("")}
+        ${perks.map((txt) => `<li><span class="kv-diet-perks__check" aria-hidden="true">✓</span><span>${txt}</span></li>`).join("")}
       </ul>
     </section>
 
@@ -1315,10 +1312,10 @@ function dietViewHTML() {
       <section class="kv-section kv-diet-list-sec">
         <div class="kv-section__head">
           <div>
-            <h2 class="kv-section__title">Wybierz swój pakiet diet</h2>
-            <p class="kv-section__sub">Kliknij pakiet, aby dopasować kaloryczność i dni</p>
+            <h2 class="kv-section__title">Pakiety z wyborem dań</h2>
+            <p class="kv-section__sub">Dopasuj kaloryczność, liczbę posiłków i dni</p>
           </div>
-          <span class="kv-badge kv-badge--gold">${menuChoicePackages.length} pakiety</span>
+          <span class="kv-tag">${pluralPl(menuChoicePackages.length, "pakiet", "pakiety", "pakietów")}</span>
         </div>
         <div class="kv-diet-pkg-list">
           ${menuChoicePackages.map((p) => {
@@ -1326,7 +1323,7 @@ function dietViewHTML() {
             return `
             <article class="kv-diet-pkg-card">
               <div class="kv-diet-pkg-card__media" data-action="open-diet-config" data-program="menu-choice" data-id="${p.id}">
-                ${media(p.img, p.emoji)}
+                ${media(p.img)}
                 ${p.badge ? `<span class="kv-diet-pkg-card__badge kv-badge kv-badge--green">${p.badge}</span>` : ""}
                 <div class="kv-diet-pkg-card__price-pill">od <b>${fmtPl(p.price)} zł</b> / dzień</div>
               </div>
@@ -1334,14 +1331,14 @@ function dietViewHTML() {
                 <div class="kv-diet-pkg-card__top">
                   <div>
                     <h3 class="kv-diet-pkg-card__title">${p.name}</h3>
-                    <p class="kv-diet-pkg-card__dishes"><b>${p.dishes} dań</b> dziennie do wyboru</p>
+                    <p class="kv-diet-pkg-card__dishes"><b>${pluralPl(p.dishes, "danie", "dania", "dań")}</b> dziennie do wyboru</p>
                   </div>
                   <button class="kv-diet-select-btn" data-action="open-diet-config" data-program="menu-choice" data-id="${p.id}">
                     Wybierz ${ICONS.arrow}
                   </button>
                 </div>
                 <button class="kv-diet-more-toggle" data-action="diet-toggle-more" data-id="m:${p.id}" aria-expanded="${expanded}">
-                  <span>${expanded ? "Ukryj szczegóły" : "Więcej o pakiecie"}</span>
+                  <span>${expanded ? "Ukryj szczegóły" : "Opis i przykładowe dania"}</span>
                   <span class="kv-diet-more-toggle__chev ${expanded ? "is-open" : ""}">${ICONS.chevron}</span>
                 </button>
                 ${expanded ? `
@@ -1372,10 +1369,10 @@ function dietViewHTML() {
       <section class="kv-section kv-diet-list-sec">
         <div class="kv-section__head">
           <div>
-            <h2 class="kv-section__title">Wybierz swoją dietę</h2>
-            <p class="kv-section__sub">Gotowe jadłospisy ułożone przez dietetyków</p>
+            <h2 class="kv-section__title">Gotowe jadłospisy</h2>
+            <p class="kv-section__sub">Stałe plany kaloryczne i diety eliminacyjne</p>
           </div>
-          <span class="kv-badge kv-badge--gold">${filteredReady.length} diet</span>
+          <span class="kv-tag">${pluralPl(filteredReady.length, "dieta", "diety", "diet")}</span>
         </div>
         <div class="kv-ready-diet-list">
           ${filteredReady.map((d) => {
@@ -1383,13 +1380,13 @@ function dietViewHTML() {
             return `
             <article class="kv-ready-diet-card">
               <div class="kv-ready-diet-card__main" data-action="open-diet-config" data-program="ready-diet" data-id="${d.id}">
-                <div class="kv-ready-diet-card__thumb">${media(d.img, d.emoji)}</div>
+                <div class="kv-ready-diet-card__thumb">${media(d.img)}</div>
                 <div class="kv-ready-diet-card__info">
                   <h3 class="kv-ready-diet-card__title">${d.name}</h3>
                   <div class="kv-ready-diet-card__meta">
-                    <span class="kv-ready-diet-card__star">★ <b>${d.rating.toFixed(2)}</b></span>
-                    ${d.likePct ? `<span>👍 ${d.likePct}%</span>` : ""}
-                    <span>💬 ${d.reviewsLabel}</span>
+                    <span class="kv-ready-diet-card__star">${d.rating.toFixed(2).replace(".", ",")}</span>
+                    ${d.likePct ? `<span>· ${d.likePct}% pozytywnych</span>` : ""}
+                    <span>· ${d.reviewsLabel}</span>
                   </div>
                   <div class="kv-ready-diet-card__price">od <b>${fmtPl(d.price)} zł</b> / dzień</div>
                 </div>
@@ -1397,7 +1394,7 @@ function dietViewHTML() {
               <p class="kv-ready-diet-card__desc">${d.shortDesc}</p>
               <div class="kv-ready-diet-card__foot">
                 <button class="kv-diet-more-toggle" data-action="diet-toggle-more" data-id="r:${d.id}" aria-expanded="${expanded}">
-                  <span>${expanded ? "Ukryj opis" : "Więcej"}</span>
+                  <span>${expanded ? "Ukryj opis" : "Szczegóły i kaloryczność"}</span>
                   <span class="kv-diet-more-toggle__chev ${expanded ? "is-open" : ""}">${ICONS.chevron}</span>
                 </button>
                 <button class="kv-diet-select-btn" data-action="open-diet-config" data-program="ready-diet" data-id="${d.id}">
@@ -1408,7 +1405,7 @@ function dietViewHTML() {
                 <div class="kv-diet-more">
                   <p>${d.fullDesc}</p>
                   <div class="kv-diet-samples">
-                    <span>Warianty: ${d.isDetox ? "5 soków dziennie (ok. 1100 kcal)" : `${d.kcals.join(" / ")} kcal`}</span>
+                    <span>Dostępne warianty: ${d.isDetox ? "5 soków dziennie (ok. 1100 kcal)" : `${d.kcals.join(" / ")} kcal`}</span>
                   </div>
                 </div>` : ""}
             </article>`;
@@ -1461,7 +1458,7 @@ function openDietConfig(program, id) {
     item,
     kcals,
     kcal: defaultKcal,
-    meals: item.isDetox ? 5 : 5,
+    meals: 5,
     days: 10,
     step: "config",
     method: PAYMENT_METHODS[0].id,
@@ -1506,7 +1503,7 @@ function renderDietConfigSheet() {
   const pm = PAYMENT_METHODS.find((m) => m.id === method) || PAYMENT_METHODS[0];
   const programLabel = program === "menu-choice" ? "Wybór menu" : "Gotowa dieta";
   const itemLabel = program === "menu-choice" ? "Pakiet" : "Dieta";
-  const mealsText = item.isDetox ? "5 soków dziennie" : `${meals} posiłki`;
+  const mealsText = item.isDetox ? "5 soków dziennie" : pluralPl(meals, "posiłek", "posiłki", "posiłków");
 
   if (step === "paying") {
     backdrop.innerHTML = `
@@ -1514,7 +1511,7 @@ function renderDietConfigSheet() {
         <div class="kv-checkout-sheet__handle"></div>
         <div class="kv-checkout-step-in kv-checkout-processing">
           <div class="kv-pay-loader ${method === "Apple Pay" ? "is-dark" : ""}">
-            <span>${pm.icon}</span>
+            ${pm.icon}
           </div>
           <h3>${pm.processing}</h3>
           <p>${pm.processingSub} · ${fmtPl(pricing.total)} zł</p>
@@ -1529,16 +1526,13 @@ function renderDietConfigSheet() {
         <div class="kv-checkout-sheet__handle"></div>
         <div class="kv-checkout-step-in kv-checkout-success">
           <div class="kv-success-burst" aria-hidden="true">
-            <div class="kv-confetti">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
             <svg class="kv-success-check" viewBox="0 0 52 52">
               <circle cx="26" cy="26" r="24" fill="none" />
               <path fill="none" d="M15 27l7.5 7.5L37 19" />
             </svg>
           </div>
-          <h3>Dieta zamówiona!</h3>
-          <p>Start dostaw w mieście <b>${selectedCity}</b> · ${days} dni</p>
+          <h3>Zamówienie opłacone</h3>
+          <p>Dostawy w mieście <b>${selectedCity}</b> · ${days} dni</p>
 
           <div class="kv-receipt-card">
             <div class="kv-receipt-card__head">
@@ -1547,7 +1541,7 @@ function renderDietConfigSheet() {
             </div>
             <div class="kv-receipt-lines">
               <div class="kv-receipt-card__item">
-                ${media(item.img, item.emoji)}
+                ${media(item.img)}
                 <div class="kv-receipt-card__item-info">
                   <b>${item.name}</b>
                   <span>${programLabel} · ${kcal} kcal · ${mealsText}</span>
@@ -1555,7 +1549,7 @@ function renderDietConfigSheet() {
                 <strong>${fmtPl(pricing.total)} zł</strong>
               </div>
             </div>
-            <div class="kv-receipt-card__delivery">📅 ${days} dni · ${fmtPl(pricing.daily)} zł / dzień</div>
+            <div class="kv-receipt-card__delivery">Czas trwania: ${days} dni · ${fmtPl(pricing.daily)} zł / dzień</div>
           </div>
 
           <button class="kv-btn-primary" data-action="close-diet-config">Gotowe</button>
@@ -1572,7 +1566,7 @@ function renderDietConfigSheet() {
           <div class="kv-diet-sheet__head-left">
             <button class="kv-diet-sheet__back" data-action="diet-cfg-back" aria-label="Wróć">←</button>
             <div>
-              <h3>Płatność za dietę</h3>
+              <h3>Płatność za zamówienie</h3>
               <p>${item.name} · ${kcal} kcal · ${days} dni · ${selectedCity}</p>
             </div>
           </div>
@@ -1581,7 +1575,7 @@ function renderDietConfigSheet() {
 
         <div class="kv-checkout-sheet__body">
           <div class="kv-checkout-section">
-            <span class="kv-checkout-label">Jak płacisz?</span>
+            <span class="kv-checkout-label">Metoda płatności</span>
             <div class="kv-pay-grid">
               ${PAYMENT_METHODS.map((m) => {
                 const active = m.id === method;
@@ -1611,7 +1605,9 @@ function renderDietConfigSheet() {
               <b>${fmtPl(pricing.total)} zł</b>
             </div>
           </div>
-          <button class="kv-btn-primary" data-action="diet-cfg-submit">Zapłać ${fmtPl(pricing.total)} zł</button>
+          <button class="kv-btn-primary kv-checkout-pay-btn ${method === "Apple Pay" ? "is-apple-pay" : ""}" data-action="diet-cfg-submit">
+            ${method === "Apple Pay" ? `Zapłać z Apple Pay · ${fmtPl(pricing.total)} zł` : `Zapłać ${fmtPl(pricing.total)} zł`}
+          </button>
         </div>
       </div>`;
     return;
@@ -1630,7 +1626,7 @@ function renderDietConfigSheet() {
 
       <div class="kv-checkout-sheet__body">
         <div class="kv-cfg-block">
-          <span class="kv-checkout-label">Kaloryczność</span>
+          <span class="kv-checkout-label">Kaloryczność dzienna</span>
           <div class="kv-cfg-chips">
             ${kcals.map((k) => `
               <button class="kv-cfg-chip ${k === kcal ? "is-active" : ""}" data-action="diet-cfg-kcal" data-val="${k}">
@@ -1645,13 +1641,13 @@ function renderDietConfigSheet() {
             <div class="kv-cfg-chips kv-cfg-chips--3">
               ${[3, 4, 5].map((m) => `
                 <button class="kv-cfg-chip ${m === meals ? "is-active" : ""}" data-action="diet-cfg-meals" data-val="${m}">
-                  ${m} ${m === 5 ? "posiłków" : "posiłki"}
+                  ${pluralPl(m, "posiłek", "posiłki", "posiłków")}
                 </button>`).join("")}
             </div>
           </div>` : ""}
 
         <div class="kv-cfg-block">
-          <span class="kv-checkout-label">Czas trwania</span>
+          <span class="kv-checkout-label">Liczba dni dostaw</span>
           <div class="kv-cfg-chips kv-cfg-chips--4">
             ${[5, 10, 15, 20].map((d) => {
               const disc = DAYS_DISCOUNT[d];
@@ -1665,12 +1661,12 @@ function renderDietConfigSheet() {
         </div>
 
         <div class="kv-diet-summary">
-          <h4>Twoje zamówienie</h4>
+          <h4>Podsumowanie planu</h4>
           <div class="kv-diet-summary__row"><span>Program</span><b>${programLabel}</b></div>
           <div class="kv-diet-summary__row"><span>${itemLabel}</span><b>${item.name}</b></div>
           <div class="kv-diet-summary__row"><span>Kaloryczność</span><b>${item.isDetox ? "ok. 1100 kcal" : `${kcal} kcal`}</b></div>
           <div class="kv-diet-summary__row"><span>Posiłki</span><b>${mealsText}</b></div>
-          <div class="kv-diet-summary__row"><span>Miasto</span><b>${selectedCity}</b></div>
+          <div class="kv-diet-summary__row"><span>Miasto dostawy</span><b>${selectedCity}</b></div>
           <div class="kv-diet-summary__daily">
             <span>Cena za dzień</span>
             <b>${fmtPl(pricing.daily)} zł</b>
@@ -1688,7 +1684,7 @@ function renderDietConfigSheet() {
             </div>
           </div>
         </div>
-        <button class="kv-btn-primary" data-action="diet-cfg-to-pay">Dalej do płatności ${ICONS.arrow}</button>
+        <button class="kv-btn-primary" data-action="diet-cfg-to-pay">Przejdź do płatności ${ICONS.arrow}</button>
       </div>
     </div>`;
 }
@@ -1704,7 +1700,7 @@ function syncShopCartBar() {
   }
   bar.innerHTML = `
     <div class="kv-shop-cart-bar__info">
-      <span>${count} szt. · Dostawa 0 zł</span>
+      <span>${count} szt. w koszyku · Dostawa 0 zł</span>
       <b>${fmtPl(total)} zł</b>
     </div>
     <button class="kv-btn-primary" data-action="open-cart-checkout">Do kasy ${ICONS.arrow}</button>`;
@@ -1725,13 +1721,15 @@ function refreshShopView() {
   syncShopCartBar();
 }
 
+/* ---------- Bottom Dock & Modals Shell ---------- */
+
 function dockHTML() {
   return `
   <div class="kv-shop-cart-bar" id="kv-shop-cart-bar"></div>
-  <nav class="kv-dock" aria-label="Nawigacja">
+  <nav class="kv-dock" aria-label="Nawigacja główna">
     <button class="kv-dock__item is-active" data-tab-nav="home">${ICONS.home}Start</button>
     <button class="kv-dock__item" data-tab-nav="diet">${ICONS.menu}Dieta</button>
-    <button class="kv-qr-fab" aria-label="Kod QR i Skarbonka Vikinga" data-action="open-viking-qr">
+    <button class="kv-qr-fab" aria-label="Kod QR i Skarbonka" data-action="open-viking-qr">
       <svg class="kv-qr-fab__horns" viewBox="0 0 92 38" fill="none" aria-hidden="true">
         <path d="M 22 27 L 9 27 C 4.5 27 2.8 24 4.2 19.2 L 10.8 2.6 C 11.4 1.2 12.6 1.5 12.5 3.1 L 12.2 18.2 L 22 18.8 Z" fill="#F5B800" stroke="#1B2432" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
         <path d="M 21.5 25.2 L 9.5 25.2 C 6.6 25.2 5.4 23.6 5.9 21.5 L 7.6 22.4 L 21.5 22.6 Z" fill="#D49600"/>
@@ -1752,12 +1750,12 @@ function dockHTML() {
     <div class="kv-story-viewer__head"><div id="kv-sv-title"></div><button class="kv-story-viewer__close" data-action="close-story" aria-label="Zamknij">×</button></div>
     <div class="kv-story-viewer__body" id="kv-sv-body"></div>
   </div>
-  <div class="kv-qr-modal" id="kv-qr-modal" aria-modal="true" role="dialog" aria-label="Kod QR i Skarbonka Vikinga"></div>
-  <div class="kv-checkout-backdrop" id="kv-checkout-sheet" aria-modal="true" role="dialog" aria-label="Dopłata do dostawy"></div>
+  <div class="kv-qr-modal" id="kv-qr-modal" aria-modal="true" role="dialog" aria-label="Kod QR i Skarbonka"></div>
+  <div class="kv-checkout-backdrop" id="kv-checkout-sheet" aria-modal="true" role="dialog" aria-label="Podsumowanie koszyka"></div>
   <div class="kv-diet-sheet-backdrop" id="kv-diet-sheet" aria-modal="true" role="dialog" aria-label="Konfigurator diety"></div>
   <div class="kv-diet-sheet-backdrop" id="kv-orders-sheet" aria-modal="true" role="dialog" aria-label="Historia zamówień"></div>
   <div class="kv-bot-modal" id="kv-bot-modal" aria-modal="true" role="dialog" aria-label="Pomoc online"></div>
-  <div class="kv-map-modal" id="kv-map-modal" aria-modal="true" role="dialog" aria-label="Mapa Viking Pointów"></div>`;
+  <div class="kv-map-modal" id="kv-map-modal" aria-modal="true" role="dialog" aria-label="Punkty Viking Point"></div>`;
 }
 
 function vikingQrSVG() {
@@ -1817,12 +1815,14 @@ function closeQrModal() {
   }, 260);
 }
 
+/* ---------- Support Chat (Pomoc online) ---------- */
+
 function ensureBotWelcome() {
   if (botMessages.length > 0) return;
   const coins = loadVikingCoins();
   botMessages.push({
     role: "bot",
-    html: `Cześć <b>${user.firstName}</b>! 👋 Jestem asystentem AI <b>Pomocy online</b> Kuchni Vikinga. Znam Twoją dietę (<b>COMFORT 2000 kcal</b>) oraz saldo Skarbonki (<b>${coins} pkt</b>). W czym mogę pomóc?`,
+    html: `Dzień dobry, <b>${user.firstName}</b>. Masz aktywny pakiet <b>COMFORT (2000 kcal)</b> oraz <b>${coins} pkt</b> w Skarbonce. Wybierz temat poniżej lub opisz sprawę.`,
   });
 }
 
@@ -1839,13 +1839,13 @@ function findBotShopProducts(rawQuery) {
     );
     if (exact.length) return exact.slice(0, 3);
   }
-  if (/(deser|słod|slod|ciast|lekk)/.test(q)) {
+  if (/(deser|słod|slod|ciast|lekk|cukr)/.test(q)) {
     return byId(["chia", "sernik"]);
   }
   if (/(kanapk|lunch|ciabatt|przekąsk|przekask)/.test(q)) {
     return byId(["ciabatta", "chia"]);
   }
-  if (/(sushi|box|sylwestr|croissant|imprez|chorizo)/.test(q)) {
+  if (/(sushi|box|sylwestr|croissant|imprez|chorizo|wytrawn)/.test(q)) {
     const specific = all.filter((p) => p.categoryId === "addons-boxy" && (
       (q.includes("sushi") && p.id.startsWith("sushi")) ||
       (q.includes("croissant") && p.id.startsWith("croissant")) ||
@@ -1861,7 +1861,7 @@ function findBotShopProducts(rawQuery) {
     ));
     return (specific.length ? specific : getShopProducts("addons-napoje")).slice(0, 3);
   }
-  if (/(święt|swiet|barszcz|uszk|wigil|torb)/.test(q)) {
+  if (/(święt|swiet|sezon|barszcz|uszk|wigil|torb)/.test(q)) {
     const specific = all.filter((p) => p.categoryId === "addons-swieta" && (
       ((q.includes("barszcz") || q.includes("uszk") || q.includes("wigil")) && p.id === "barszcz") ||
       (q.includes("torb") && p.id === "torba")
@@ -1892,7 +1892,7 @@ function generateVikingBotReply(rawText) {
   if (matchedProducts.length > 0 && !/(menu|obiad|śniad|sniad|kolac|makro)/.test(q)) {
     return {
       role: "bot",
-      html: `Oto pasujące pozycje ze Sklepu (dostawa z Twoją dietą <b>0 zł</b>) — dodaj wybrane do koszyka i od razu przejdź do kasy:`,
+      html: `Dostępne produkty ze Sklepu z bezpłatną dostawą do Twojej diety:`,
       productIds: matchedProducts.map((p) => p.id),
     };
   }
@@ -1901,8 +1901,8 @@ function generateVikingBotReply(rawText) {
     const lunch = plannedDayPoll.meals.find((m) => m.id === "lunch")?.options?.[0]?.name || "Kotlet pożarski, puree ziemniaczane, buraczki";
     return {
       role: "bot",
-      html: `Twój plan na dziś (${plannedDayPoll.dateLabel}) to <b>${fmtInt(totals.kcal)} kcal</b> (B <b>${totals.protein}g</b> · T <b>${totals.fat}g</b> · W <b>${totals.carbs}g</b>).<br><br>Na obiad masz zaplanowane: <b>${lunch}</b>. Chcesz podejrzeć wszystkie 5 posiłków?`,
-      cta: { label: "Zobacz moje dostawy →", action: "bot-nav-home" },
+      html: `Plan na ${plannedDayPoll.dateLabel} obejmuje <b>${fmtInt(totals.kcal)} kcal</b> (B <b>${totals.protein} g</b> · T <b>${totals.fat} g</b> · W <b>${totals.carbs} g</b>).<br><br>Obiad w planie: <b>${lunch}</b>.`,
+      cta: { label: "Przejdź do dostaw", action: "bot-nav-home" },
     };
   }
 
@@ -1910,16 +1910,16 @@ function generateVikingBotReply(rawText) {
     const discountPln = (coins / 100).toFixed(2).replace(".", ",");
     return {
       role: "bot",
-      html: `Masz teraz <b>${coins} pkt</b> w Skarbonce (przelicznik <b>1000 pkt = 10 zł zniżki</b>, czyli ok. <b>${discountPln} zł</b>). Możesz też odebrać kupony za punkty w ekranie QR lub zgarnąć <b>50 zł</b> kodem polecającym <code>Nj2hp1</code>.`,
-      cta: { label: "Otwórz mój kod QR →", action: "bot-nav-qr" },
+      html: `Saldo Skarbonki wynosi <b>${coins} pkt</b> (przelicznik <b>1000 pkt = 10 zł</b>, czyli <b>${discountPln} zł</b> zniżki). Punkty wymienisz na nagrody w ekranie kodu QR lub powiększysz o 50 zł z kodem polecającym <code>Nj2hp1</code>.`,
+      cta: { label: "Otwórz kod QR i nagrody", action: "bot-nav-qr" },
     };
   }
 
   if (/(dostaw|miast|adres|kurier|termin|kiedy)/.test(q)) {
     return {
       role: "bot",
-      html: `Twoje aktualne miasto dostawy to <b>${selectedCity}</b>, a aktywne dostawy diety masz zaplanowane od <b>Pon 14.12</b> do <b>Pt 18.12</b>. Miasto zmienisz jednym kliknięciem na górze zakładki <b>Dieta</b>.`,
-      cta: { label: "Zmień miasto w Dieta →", action: "bot-nav-diet" },
+      html: `Aktualne miasto dostawy: <b>${selectedCity}</b>. Zaplanowane dostawy obejmują dni <b>Pon 14.12 – Pt 18.12</b>. Lokalizację zmienisz w zakładce <b>Dieta</b>.`,
+      cta: { label: "Zmień miasto dostawy", action: "bot-nav-diet" },
     };
   }
 
@@ -1927,14 +1927,14 @@ function generateVikingBotReply(rawText) {
     const diff = (st.currentWeight - weightGoal.targetWeight).toFixed(1).replace(".", ",");
     return {
       role: "bot",
-      html: `Przy aktualnej wadze <b>${st.currentWeight.toFixed(1)} kg</b> i celu <b>${weightGoal.targetWeight.toFixed(1)} kg</b> (zostało <b>${diff} kg</b>) optymalny przedział redukcji to <b>1800–2000 kcal</b>.<br><br>Świetnie sprawdzi się Twój <b>COMFORT (Wybór menu)</b> albo gotowa <b>Dieta Light</b> (od 64,99 zł/dzień).`,
-      cta: { label: "Otwórz zakładkę Dieta →", action: "bot-nav-diet" },
+      html: `Przy masie ciała <b>${st.currentWeight.toFixed(1).replace(".", ",")} kg</b> i celu <b>${weightGoal.targetWeight.toFixed(1).replace(".", ",")} kg</b> (pozostało <b>${diff} kg</b>) rekomendowany przedział redukcyjny to <b>1800–2000 kcal</b>.<br><br>Pasujące warianty: pakiet <b>COMFORT</b> z wyborem dań lub stała <b>Dieta Light</b> (od 64,99 zł / dzień).`,
+      cta: { label: "Porównaj diety", action: "bot-nav-diet" },
     };
   }
 
   return {
     role: "bot",
-    html: `Jasne! Mogę dobrać Ci kaloryczność diety, pokazać dzisiejsze makro (<b>${fmtInt(totals.kcal)} kcal</b>), polecić dodatki ze Sklepu z darmową dostawą do <b>${selectedCity}</b> albo sprawdzić punkty Skarbonki (<b>${coins} pkt</b>). Kliknij temat poniżej lub dopytaj o szczegóły!`,
+    html: `Mogę sprawdzić bilans dzisiejszego menu (<b>${fmtInt(totals.kcal)} kcal</b>), dopasować kaloryczność diety, dodać produkty ze Sklepu do dostawy w mieście <b>${selectedCity}</b> lub połączyć Cię z konsultantem BOK.`,
   };
 }
 
@@ -1967,12 +1967,12 @@ function closeVikingBot() {
   }, 260);
 }
 
-function connectBotConsultant(userPrompt = "🎧 Połącz z konsultantem") {
+function connectBotConsultant(userPrompt = "Połącz z konsultantem") {
   if (botMode === "human" || botMode === "connecting") return;
   clearTimeout(botReplyTimer);
   ensureBotWelcome();
   botMessages.push({ role: "user", html: escapeHtml(userPrompt) });
-  botMessages.push({ role: "system", html: "🎧 Łączenie z konsultantem Kuchni Vikinga..." });
+  botMessages.push({ role: "system", html: "Łączenie z Biurem Obsługi Klienta..." });
   botMode = "connecting";
   botTyping = true;
   renderVikingBot();
@@ -1980,11 +1980,11 @@ function connectBotConsultant(userPrompt = "🎧 Połącz z konsultantem") {
   botReplyTimer = setTimeout(() => {
     botMode = "human";
     botTyping = false;
-    botMessages.push({ role: "system", html: "✓ Połączono z konsultantem · Karolina (BOK)" });
+    botMessages.push({ role: "system", html: "Połączono · Karolina (Biuro Obsługi)" });
     botMessages.push({
       role: "bot",
-      sender: "Karolina · Konsultant BOK",
-      html: `Cześć <b>${user.firstName}</b>! 👋 Tu <b>Karolina z BOK Kuchni Vikinga</b>. Przejęłam historię rozmowy — widzę Twoją dietę <b>COMFORT (2000 kcal)</b> i dostawy w <b>${selectedCity}</b>. W czym mogę Ci osobiście pomóc?`,
+      sender: "Karolina · Biuro Obsługi",
+      html: `Dzień dobry, <b>${user.firstName}</b>. Widzę Twoje aktywne zamówienie <b>COMFORT (2000 kcal)</b> z dostawą w mieście <b>${selectedCity}</b>. W jakiej sprawie mogę pomóc?`,
     });
     renderVikingBot();
   }, 700);
@@ -1995,7 +1995,7 @@ function returnToVikingBot() {
   clearTimeout(botReplyTimer);
   botMode = "ai";
   botTyping = false;
-  botMessages.push({ role: "system", html: "🤖 Wróciłeś do asystenta AI" });
+  botMessages.push({ role: "system", html: "Przełączono na czat automatyczny" });
   renderVikingBot();
 }
 
@@ -2016,22 +2016,22 @@ function renderVikingBot() {
         </div>
         <div>
           <h3>${isHuman ? "Karolina · BOK" : "Pomoc online"}</h3>
-          <p>${isHuman ? "Konsultant Kuchni Vikinga · Online" : isConnecting ? "Łączenie z konsultantem..." : "Asystent AI Kuchni Vikinga · Online"}</p>
+          <p>${isHuman ? "Konsultant Kuchni Vikinga" : isConnecting ? "Łączenie z konsultantem..." : "Czat automatyczny · Dostępny"}</p>
         </div>
       </div>
       <div class="kv-bot-head__actions">
-        <button class="kv-bot-icon-btn" data-action="bot-reset" aria-label="Nowa rozmowa" title="Nowa rozmowa">↺</button>
+        <button class="kv-bot-icon-btn" data-action="bot-reset" aria-label="Nowa rozmowa" title="Nowa rozmowa">${ICONS.refresh}</button>
         <button class="kv-bot-icon-btn" data-action="close-viking-bot" aria-label="Zamknij">×</button>
       </div>
     </header>
 
     <div class="kv-bot-handoff-bar">
       ${isHuman ? `
-        <span>Rozmawiasz na żywo z BOK</span>
-        <button class="kv-bot-handoff-btn" data-action="bot-back-ai">🤖 Wróć do asystenta AI</button>
+        <span>Rozmowa z konsultantem BOK</span>
+        <button class="kv-bot-handoff-btn" data-action="bot-back-ai">Czat automatyczny</button>
       ` : `
-        <span>Wolisz rozmowę z człowiekiem?</span>
-        <button class="kv-bot-handoff-btn" data-action="bot-connect-human" ${isConnecting ? "disabled" : ""}>🎧 Połącz z konsultantem</button>
+        <span>Potrzebujesz kontaktu z obsługą?</span>
+        <button class="kv-bot-handoff-btn" data-action="bot-connect-human" ${isConnecting ? "disabled" : ""}>${ICONS.headset} Konsultant BOK</button>
       `}
     </div>
 
@@ -2054,7 +2054,7 @@ function renderVikingBot() {
                   const qty = getCartQty(p.id);
                   return `
                   <div class="kv-bot-prod ${qty > 0 ? "is-in-cart" : ""}">
-                    ${media(p.img, p.emoji)}
+                    ${media(p.img)}
                     <div class="kv-bot-prod__info">
                       <b>${p.name}</b>
                       <small>${p.meta}</small>
@@ -2085,21 +2085,21 @@ function renderVikingBot() {
     ${cartTotals.count > 0 ? `
       <div class="kv-bot-cart-bar">
         <div class="kv-bot-cart-bar__info">
-          <span>🛒 Koszyk · ${cartTotals.count} szt. · Dostawa 0 zł</span>
+          <span>Koszyk · ${cartTotals.count} szt. · Dostawa 0 zł</span>
           <b>${fmtPl(cartTotals.total)} zł</b>
         </div>
         <button class="kv-bot-cart-bar__btn" data-action="bot-open-checkout">Do kasy ${ICONS.arrow}</button>
       </div>` : ""}
 
     ${!isHuman ? `
-      <div class="kv-bot-chips" role="list" aria-label="Szybkie pytania">
+      <div class="kv-bot-chips" role="list" aria-label="Szybkie tematy">
         ${BOT_QUICK_PROMPTS.map((p) => `
           <button class="kv-bot-chip" data-action="bot-quick" data-prompt="${p}">${p}</button>
         `).join("")}
       </div>` : ""}
 
     <form class="kv-bot-composer" id="kv-bot-form">
-      <input id="kv-bot-input" type="text" placeholder="${isHuman ? "Napisz do Karoliny (BOK)..." : "Napisz wiadomość..."}" autocomplete="off" value="${escapeHtml(prevInput)}" />
+      <input id="kv-bot-input" type="text" placeholder="${isHuman ? "Wiadomość do konsultanta..." : "Opisz sprawę lub zadaj pytanie..."}" autocomplete="off" value="${escapeHtml(prevInput)}" />
       <button class="kv-bot-send" type="submit" aria-label="Wyślij">↑</button>
     </form>`;
 
@@ -2130,9 +2130,9 @@ function sendBotMessage(rawText) {
       const ticket = Math.floor(1000 + Math.random() * 9000);
       botMessages.push({
         role: "bot",
-        sender: "Karolina · Konsultant BOK",
-        html: `Dzięki za wiadomość, <b>${user.firstName}</b>! Już to sprawdzam na Twoim koncie (<b>${selectedCity}</b>) — zapisałam sprawę pod numerem <b>#BOK-${ticket}</b>. Czy mogę pomóc w czymś jeszcze?`,
-        cta: { label: "🤖 Wróć do asystenta AI", action: "bot-back-ai" },
+        sender: "Karolina · Biuro Obsługi",
+        html: `Dziękuję, <b>${user.firstName}</b>. Zgłoszenie dla konta w mieście <b>${selectedCity}</b> zapisałam pod numerem <b>#BOK-${ticket}</b> i przekazuję do realizacji. Czy mogę pomóc w jeszcze jednej kwestii?`,
+        cta: { label: "Przełącz na czat automatyczny", action: "bot-back-ai" },
       });
     } else {
       botMessages.push(generateVikingBotReply(clean));
@@ -2140,6 +2140,8 @@ function sendBotMessage(rawText) {
     renderVikingBot();
   }, 500);
 }
+
+/* ---------- Viking Point Map Modal ---------- */
 
 function destroyVikingLeaflet() {
   clearTimeout(mapSizeTimer);
@@ -2210,15 +2212,15 @@ function renderVikingMap() {
     <header class="kv-map-head">
       <div>
         <h3>Viking Point</h3>
-        <p>${vikingPoints.length} punktów stacjonarnych w Polsce</p>
+        <p>${pluralPl(vikingPoints.length, "punkt stacjonarny", "punkty stacjonarne", "punktów stacjonarnych")} w Polsce</p>
       </div>
       <button class="kv-bot-icon-btn" data-action="close-viking-map" aria-label="Zamknij">×</button>
     </header>
 
     <div class="kv-map-search-wrap">
       <div class="kv-map-search">
-        <span aria-hidden="true">🔍</span>
-        <input id="kv-map-search" type="text" placeholder="Szukaj miasta lub ulicy..." autocomplete="off" value="${escapeHtml(mapSearch)}" />
+        <span class="kv-map-search__icon" aria-hidden="true">${ICONS.search}</span>
+        <input id="kv-map-search" type="text" placeholder="Miasto, ulica lub dzielnica..." autocomplete="off" value="${escapeHtml(mapSearch)}" />
         <button id="kv-map-search-clear" class="kv-map-search__clear ${mapSearch ? "is-visible" : ""}" data-action="map-clear-search" aria-label="Wyczyść">×</button>
       </div>
     </div>
@@ -2226,7 +2228,7 @@ function renderVikingMap() {
     <div class="kv-map-dynamic" id="kv-map-dynamic">
       <div class="kv-map-cities" id="kv-map-cities" role="tablist" aria-label="Miasta Viking Point"></div>
       <div class="kv-map-body" id="kv-map-body">
-        <div class="kv-vp-map" id="kv-vp-map-wrap" aria-label="Mapa OpenStreetMap punktów Viking Point w Polsce">
+        <div class="kv-vp-map" id="kv-vp-map-wrap" aria-label="Mapa OpenStreetMap punktów Viking Point">
           <div id="kv-vp-leaflet" class="kv-vp-leaflet"></div>
         </div>
         <div id="kv-vp-content"></div>
@@ -2245,9 +2247,9 @@ function syncVikingLeafletMap(filtered, activePoint, options = {}) {
     const osmLng = activePoint ? activePoint.lng : 19.48;
     wrapEl.innerHTML = `
       <div class="kv-vp-osm-fallback">
-        <p>Nie udało się załadować warstwy OpenStreetMap.</p>
+        <p>Podgląd mapy jest niedostępny w trybie offline.</p>
         <a class="kv-vp-btn kv-vp-btn--gold" href="https://www.openstreetmap.org/?mlat=${osmLat}&mlon=${osmLng}#map=14/${osmLat}/${osmLng}" target="_blank" rel="noopener noreferrer">
-          Otwórz w OpenStreetMap ↗
+          Otwórz w OpenStreetMap ${ICONS.external}
         </a>
       </div>`;
     return;
@@ -2340,24 +2342,24 @@ function renderVikingMapBody(options = {}) {
         </div>
         <span class="kv-vp-detail__status"><i aria-hidden="true"></i>Otwarte</span>
       </div>
-      <div class="kv-vp-detail__hours">🕒 ${activePoint.hours}</div>
+      <div class="kv-vp-detail__hours">${ICONS.clock}<span>${activePoint.hours}</span></div>
       <div class="kv-vp-detail__tags">
-        <span>🍱 Posiłki na miejscu</span>
-        <span>📦 Odbiór diety</span>
+        <span>Dania gotowe na miejscu</span>
+        <span>Odbiór zamówień</span>
       </div>
       <div class="kv-vp-detail__actions">
         <button class="kv-vp-btn kv-vp-btn--ghost" data-action="map-focus-active">
-          📍 Pokaż na mapie
+          ${ICONS.pin} Pokaż na mapie
         </button>
         <a class="kv-vp-btn kv-vp-btn--gold" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener noreferrer">
-          Trasa ↗
+          Wyznacz trasę ${ICONS.external}
         </a>
       </div>
     </article>
 
     <div class="kv-vp-list-head">
-      <span>Lista punktów (${filtered.length})</span>
-      <a href="https://vikingpoint.pl/punkty-stacjonarne/" target="_blank" rel="noopener noreferrer">vikingpoint.pl ↗</a>
+      <span>Punkty na liście (${filtered.length})</span>
+      <a href="https://vikingpoint.pl/punkty-stacjonarne/" target="_blank" rel="noopener noreferrer">vikingpoint.pl ${ICONS.external}</a>
     </div>
     <div class="kv-vp-list">
       ${filtered.map((p) => {
@@ -2374,13 +2376,15 @@ function renderVikingMapBody(options = {}) {
     </div>
   ` : `
     <div class="kv-vp-empty">
-      <p>Brak punktów pasujących do „${escapeHtml(mapSearch)}”.</p>
-      <button class="kv-btn-ghost" data-action="map-clear-search">Pokaż wszystkie</button>
+      <p>Brak punktów pasujących do frazy „${escapeHtml(mapSearch)}”.</p>
+      <button class="kv-btn-ghost" data-action="map-clear-search">Pokaż wszystkie lokalizacje</button>
     </div>
   `;
 
   syncVikingLeafletMap(filtered, activePoint, options);
 }
+
+/* ---------- QR & Skarbonka Modal ---------- */
 
 function renderQrModal() {
   const modal = document.getElementById("kv-qr-modal");
@@ -2391,8 +2395,8 @@ function renderQrModal() {
   modal.innerHTML = `
     <div class="kv-qr-modal__scroll">
       <section class="kv-qr-hero">
-        ${DOODLES}
         <div class="kv-qr-hero__top">
+          <span class="kv-qr-hero__title">Karta stałego klienta</span>
           <button class="kv-qr-hero__close" data-action="close-viking-qr" aria-label="Zamknij">×</button>
         </div>
 
@@ -2402,22 +2406,22 @@ function renderQrModal() {
             <img src="/assets/img/viking-logo.png" alt="Kuchnia Vikinga" />
           </div>
         </div>
-        <p class="kv-qr-hero__hint">Pokaż przy kasie w <b>Viking Point</b> lub u <b>Pana Vikinga</b></p>
+        <p class="kv-qr-hero__hint">Zeskanuj kod przy kasie w <b>Viking Point</b>, aby naliczyć punkty</p>
       </section>
 
       <div class="kv-qr-wallet">
-        <span class="kv-qr-wallet__eyebrow">Saldo skarbonki</span>
+        <span class="kv-qr-wallet__eyebrow">Saldo Skarbonki</span>
         <div class="kv-qr-wallet__bal">
           <b>${coins}</b> <span>pkt</span>
         </div>
-        <span class="kv-qr-wallet__rate">1000 pkt = 10 zł zniżki</span>
+        <span class="kv-qr-wallet__rate">1000 pkt = 10 zł zniżki na zamówienie</span>
       </div>
 
       <section class="kv-section kv-qr-coupons-sec">
         <div class="kv-section__head">
           <div>
-            <h2 class="kv-section__title">Złap za monety</h2>
-            <p class="kv-section__sub">Wymień przy kasie w Viking Point lub z dietą</p>
+            <h2 class="kv-section__title">Nagrody za punkty</h2>
+            <p class="kv-section__sub">Odbierz w punkcie stacjonarnym lub z dostawą diety</p>
           </div>
         </div>
         <div class="kv-hscroll kv-coupon-strip">
@@ -2427,15 +2431,15 @@ function renderQrModal() {
             return `
             <article class="kv-coupon-card ${isUnlocked ? "is-unlocked" : ""}">
               <div class="kv-coupon-card__media">
-                ${media(c.img, c.emoji)}
+                ${media(c.img)}
                 <span class="kv-badge kv-badge--dark">${c.tag}</span>
               </div>
               <div class="kv-coupon-card__body">
-                <div class="kv-coupon-card__cost">${c.cost} 🪙</div>
+                <div class="kv-coupon-card__cost">${c.cost} pkt</div>
                 <h4>${c.title}</h4>
                 <p>${c.sub}</p>
                 <button class="kv-coupon-card__btn ${isUnlocked ? "is-unlocked" : canAfford ? "is-ready" : ""}" data-action="redeem-coupon" data-coupon="${c.id}" ${!isUnlocked && !canAfford ? "disabled" : ""}>
-                  ${isUnlocked ? "✓ Kupon aktywny · Pokaż QR" : canAfford ? `Odblokuj (${c.cost} 🪙)` : `Brakuje ${c.cost - coins} 🪙`}
+                  ${isUnlocked ? "Aktywny · Pokaż QR" : canAfford ? `Wymień (${c.cost} pkt)` : `Brakuje ${c.cost - coins} pkt`}
                 </button>
               </div>
             </article>`;
@@ -2446,10 +2450,10 @@ function renderQrModal() {
 }
 
 const SOON = {
-  profile: { icon: "👤", title: "Profil", text: "Twoje dane, Skarbonka i ustawienia — wkrótce." },
+  profile: { title: "Profil", text: "Dane konta, Skarbonka i ustawienia dostaw." },
 };
 
-/* ---------- Interactions ---------- */
+/* ---------- Story Viewer & Checkout ---------- */
 
 let toastTimer;
 function toast(msg) {
@@ -2499,8 +2503,8 @@ function renderPollSlide() {
   if (!viewer || !barsEl || !titleEl || !bodyEl) return;
 
   const meals = plannedDayPoll.meals;
-  const totalSteps = meals.length + 1; // 5 posilkow + podsumowanie
-  const { choices, done, total } = getPollProgress();
+  const totalSteps = meals.length + 1;
+  const { total } = getPollProgress();
 
   barsEl.style.gridTemplateColumns = `repeat(${totalSteps}, 1fr)`;
   barsEl.innerHTML = Array.from({ length: totalSteps }, (_, i) => {
@@ -2512,7 +2516,7 @@ function renderPollSlide() {
   const dayChoices = loadPollChoices(day.id);
   const dayDone = meals.filter((m) => Boolean(dayChoices[m.id])).length;
   const isSummary = pollStep >= meals.length;
-  titleEl.innerHTML = `Dieta ${plannedDayPoll.dietName} · ${day.label}<span class="kv-story-viewer__sub">${isSummary ? `Postęp dnia · ${dayDone}/${total}` : `${meals[pollStep].label} · ${dayDone}/${total} wybrano`}</span>`;
+  titleEl.innerHTML = `Pakiet ${plannedDayPoll.dietName} · ${day.label}<span class="kv-story-viewer__sub">${isSummary ? `Podsumowanie dnia · ${dayDone}/${total}` : `${meals[pollStep].label} · wybrano ${dayDone}/${total}`}</span>`;
 
   if (isSummary) {
     const totalKcal = meals.reduce((sum, m) => {
@@ -2521,14 +2525,14 @@ function renderPollSlide() {
     }, 0);
     const pct = Math.round((dayDone / total) * 100);
     bodyEl.innerHTML = `
-      ${media("/assets/img/pkg-comfort.jpg", "🍱")}
+      ${media("/assets/img/pkg-comfort.jpg")}
       <div class="kv-story-viewer__backdrop"></div>
       <div class="kv-story-dish">
         <div class="kv-story-dish__pills">
-          <span class="kv-badge kv-badge--glass">📊 ${dayDone}/${total} posiłków (${pct}%)</span>
-          <span class="kv-badge kv-badge--dark">🔥 ${totalKcal} kcal</span>
+          <span class="kv-badge kv-badge--glass">${dayDone}/${total} posiłków (${pct}%)</span>
+          <span class="kv-badge kv-badge--dark">${totalKcal} kcal</span>
         </div>
-        <h3 class="kv-story-dish__title">${dayDone === total ? `Plan na ${day.short} gotowy!` : `Uzupełniono ${pct}% dnia`}</h3>
+        <h3 class="kv-story-dish__title">${dayDone === total ? `Menu na ${day.short} skompletowane` : `Wybrano ${pct}% posiłków`}</h3>
         <div class="kv-plan-bar ${dayDone === total ? "is-full" : ""}">
           ${meals.map((m) => `<span class="${dayChoices[m.id] ? "is-done" : ""}"></span>`).join("")}
         </div>
@@ -2537,11 +2541,11 @@ function renderPollSlide() {
             const picked = m.options.find((o) => o.id === dayChoices[m.id]);
             return `<button class="kv-plan-item ${picked ? "is-done" : ""}" data-poll-step="${idx}">
               <b>${picked ? "✓ " : ""}${m.label}</b>
-              <span>${picked ? `${picked.emoji} ${picked.name}` : "Wybierz →"}</span>
+              <span>${picked ? picked.name : "Wybierz"}</span>
             </button>`;
           }).join("")}
         </div>
-        <button class="kv-btn-primary" data-action="save-poll">Zapisz wybór w diecie ${ICONS.arrow}</button>
+        <button class="kv-btn-primary" data-action="save-poll">Zapisz menu dnia ${ICONS.arrow}</button>
       </div>`;
     return;
   }
@@ -2552,19 +2556,19 @@ function renderPollSlide() {
   const isAdded = Boolean(selectedId);
 
   bodyEl.innerHTML = `
-    ${media(opt.img, opt.emoji)}
+    ${media(opt.img)}
     <div class="kv-story-viewer__backdrop"></div>
     <div class="kv-story-dish">
       <div class="kv-story-dish__pills">
-        <span class="kv-badge kv-badge--glass">🍽 ${meal.label} · ${day.short}</span>
-        <span class="kv-badge kv-badge--dark">🔥 ${opt.kcal} kcal</span>
+        <span class="kv-badge kv-badge--glass">${meal.label} · ${day.short}</span>
+        <span class="kv-badge kv-badge--dark">${opt.kcal} kcal</span>
       </div>
       <h3 class="kv-story-dish__title">${opt.name}</h3>
-      <p class="kv-story-dish__sub">Dieta ${plannedDayPoll.dietName}</p>
+      <p class="kv-story-dish__sub">Pakiet ${plannedDayPoll.dietName}</p>
       ${isPickingDate
         ? dateStepHTML(dayPillsHTML(meal.id, null))
         : `<button class="kv-btn-primary ${isAdded ? "is-added" : ""}" data-open-date-step="1">
-            ${isAdded ? `✓ Dodano (${day.short})` : `Dodaj do diety ${ICONS.arrow}`}
+            ${isAdded ? `Zapisano (${day.short})` : `Wybierz dzień ${ICONS.arrow}`}
           </button>`}
     </div>`;
 }
@@ -2604,25 +2608,25 @@ function renderBrandStory(s) {
     <div class="kv-brand-story-head">
       <span class="kv-brand-story-head__avatar"><img src="${s.img}" alt="" /></span>
       <div>
-        <span class="kv-brand-story-head__name">${s.brandName} <span class="kv-brand-story-head__verified">✔</span></span>
+        <span class="kv-brand-story-head__name">${s.brandName}</span>
         <span class="kv-story-viewer__sub">${s.handle} · ${s.packageName}</span>
       </div>
     </div>`;
 
   bodyEl.innerHTML = `
-    ${media(s.dish.img, s.dish.emoji)}
+    ${media(s.dish.img)}
     <div class="kv-story-viewer__backdrop"></div>
     <div class="kv-story-dish">
       <div class="kv-story-dish__pills">
-        <span class="kv-badge kv-badge--glass">🍽 ${s.dish.mealLabel} · ${day.label}</span>
-        <span class="kv-badge kv-badge--dark">🔥 ${s.dish.kcal} kcal</span>
+        <span class="kv-badge kv-badge--glass">${s.dish.mealLabel} · ${day.label}</span>
+        <span class="kv-badge kv-badge--dark">${s.dish.kcal} kcal</span>
       </div>
       <h3 class="kv-story-dish__title">${s.dish.name}</h3>
-      <p class="kv-story-dish__sub">${s.brandName} · pakiet ${s.packageName} od ${fmt(s.price)} zł/dzień</p>
+      <p class="kv-story-dish__sub">${s.brandName} · pakiet ${s.packageName} od ${fmt(s.price)} zł / dzień</p>
       ${isPickingDate
         ? dateStepHTML(dayPillsHTML(s.dish.mealId, s.dish.id))
         : `<button class="kv-btn-primary ${isAdded ? "is-added" : ""}" data-open-date-step="1">
-            ${isAdded ? `✓ Dodano (${day.short})` : `Dodaj do diety ${ICONS.arrow}`}
+            ${isAdded ? `Dodano (${day.short})` : `Dodaj do diety ${ICONS.arrow}`}
           </button>`}
     </div>`;
 }
@@ -2651,17 +2655,17 @@ function renderAddonGroupSlide() {
     <div class="kv-brand-story-head">
       <span class="kv-brand-story-head__avatar"><img src="${s.img}" alt="" /></span>
       <div>
-        <span class="kv-brand-story-head__name">${s.label} <span class="kv-brand-story-head__verified">✔</span></span>
-        <span class="kv-story-viewer__sub">Dodatek do dostawy kuriera · ${addonSlideIndex + 1}/${items.length}</span>
+        <span class="kv-brand-story-head__name">${s.label}</span>
+        <span class="kv-story-viewer__sub">Dodatek do dostawy · ${addonSlideIndex + 1} z ${items.length}</span>
       </div>
     </div>`;
 
   bodyEl.innerHTML = `
-    ${media(item.img, item.emoji)}
+    ${media(item.img)}
     <div class="kv-story-viewer__backdrop"></div>
     <div class="kv-story-dish">
       <div class="kv-story-dish__pills">
-        <span class="kv-badge kv-badge--glass">🚚 Dostawa 0 zł z dietą</span>
+        <span class="kv-badge kv-badge--glass">Dostawa 0 zł z dietą</span>
         <span class="kv-badge kv-badge--green">${priceStr}</span>
         <span class="kv-badge kv-badge--dark">${item.meta}</span>
       </div>
@@ -2670,7 +2674,7 @@ function renderAddonGroupSlide() {
       ${isPickingDate ? `
         <div class="kv-story-day-picker">
           <div class="kv-story-day-picker__head">
-            <span>Na który dzień dostawy?</span>
+            <span>Wybierz dzień dostawy</span>
             <button class="kv-story-day-picker__cancel" data-action="cancel-date-step">Anuluj</button>
           </div>
           <div class="kv-story-day-picker__grid">
@@ -2685,7 +2689,7 @@ function renderAddonGroupSlide() {
         <div class="kv-story-dish__actions">
           ${cartTotals.count > 0 ? `
             <button class="kv-story-cart-pill" data-action="open-cart-checkout">
-              🛒 Koszyk (${cartTotals.count}) · ${fmtPl(cartTotals.total)} zł ${ICONS.arrow}
+              Koszyk (${cartTotals.count}) · ${fmtPl(cartTotals.total)} zł ${ICONS.arrow}
             </button>` : ""}
           <button class="kv-btn-primary" data-action="story-pick-day">
             Dodaj do koszyka · ${priceStr} ${ICONS.arrow}
@@ -2707,7 +2711,7 @@ function openCartCheckout(preselectedDayId = null) {
   checkoutState = {
     mode: "cart",
     lines,
-    deliveryMode: "diet", // "diet" | "custom"
+    deliveryMode: "diet",
     deliveryDayId: preselectedDayId || null,
     customDate: "",
     method: PAYMENT_METHODS[0].id,
@@ -2769,7 +2773,7 @@ function renderCheckoutContent() {
       <div class="kv-checkout-sheet__handle"></div>
       <div class="kv-checkout-step-in kv-checkout-processing">
         <div class="kv-pay-loader ${method === "Apple Pay" ? "is-dark" : ""}">
-          <span>${pm.icon}</span>
+          ${pm.icon}
         </div>
         <h3>${pm.processing}</h3>
         <p>${pm.processingSub} · ${fmtPl(grandTotal)} zł</p>
@@ -2779,37 +2783,34 @@ function renderCheckoutContent() {
 
   if (status === "success") {
     const deliverySummary = isCustom
-      ? `📅 Kurier · ${customDateFormatted} (${deliveryFee === 0 ? "0,00 zł" : "9,99 zł"})`
-      : `🚚 ${primaryDay.short} · z dietą (0,00 zł)`;
-    const itemSubLabel = isCustom ? `📅 ${customDateFormatted}` : `🚚 ${primaryDay.short}`;
+      ? `Kurier · ${customDateFormatted} (${deliveryFee === 0 ? "0,00 zł" : "9,99 zł"})`
+      : `${primaryDay.short} · z dietą (0,00 zł)`;
+    const itemSubLabel = isCustom ? `Dostawa ${customDateFormatted}` : `Dostawa ${primaryDay.short}`;
     panel.innerHTML = `
       <div class="kv-checkout-sheet__handle"></div>
       <div class="kv-checkout-step-in kv-checkout-success">
         <div class="kv-success-burst" aria-hidden="true">
-          <div class="kv-confetti">
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
           <svg class="kv-success-check" viewBox="0 0 52 52">
             <circle cx="26" cy="26" r="24" fill="none" />
             <path fill="none" d="M15 27l7.5 7.5L37 19" />
           </svg>
         </div>
-        <h3>${isCustom ? "Zamówienie złożone!" : "Zamówienie zaktualizowane!"}</h3>
+        <h3>${isCustom ? "Zamówienie opłacone" : "Dodano do dostawy"}</h3>
         <p>${isCustom
-          ? `Dostawa kurierem do <b>${selectedCity}</b> · <b>${customDateFormatted}</b>`
+          ? `Dostawa kurierem: <b>${selectedCity}</b> · <b>${customDateFormatted}</b>`
           : totalQty === 1
-            ? `Dodatek pojedzie z Twoją dietą · <b>${primaryDay.label}</b>`
-            : `Produkty (${totalQty} szt.) pojadą z Twoją dietą · <b>${primaryDay.label}</b>`}</p>
+            ? `Produkt zostanie dostarczony z dietą · <b>${primaryDay.label}</b>`
+            : `Produkty (${totalQty} szt.) zostaną dostarczone z dietą · <b>${primaryDay.label}</b>`}</p>
 
         <div class="kv-receipt-card">
           <div class="kv-receipt-card__head">
-            <span>${isCustom ? "Potwierdzenie zamówienia" : "Potwierdzenie dopłaty"}</span>
+            <span>Potwierdzenie płatności</span>
             <b>#${orderRef}</b>
           </div>
           <div class="kv-receipt-lines">
             ${lines.map((l) => `
               <div class="kv-receipt-card__item">
-                ${media(l.item.img, l.item.emoji)}
+                ${media(l.item.img)}
                 <div class="kv-receipt-card__item-info">
                   <b>${l.item.name}${l.qty > 1 ? ` × ${l.qty}` : ""}</b>
                   <span>${itemSubLabel}</span>
@@ -2819,8 +2820,8 @@ function renderCheckoutContent() {
           </div>
           <div class="kv-receipt-card__rows">
             <div><span>Dostawa</span><b>${deliverySummary}</b></div>
-            <div><span>Płatność</span><b>${pm.icon} ${method}</b></div>
-            <div><span>Status</span><em class="kv-receipt-status">✓ Przekazano do realizacji</em></div>
+            <div><span>Metoda płatności</span><b>${method}</b></div>
+            <div><span>Status</span><em class="kv-receipt-status">Opłacone · w realizacji</em></div>
           </div>
         </div>
 
@@ -2830,10 +2831,10 @@ function renderCheckoutContent() {
           </button>
         ` : `
           <button class="kv-btn-primary kv-checkout-pay-btn" data-action="checkout-view-delivery">
-            Zobacz moje dostawy ${ICONS.arrow}
+            Pokaż w dostawach ${ICONS.arrow}
           </button>
           <button class="kv-checkout-secondary" data-action="checkout-continue">
-            ${activeNavTab === "shop" ? "Wróć do sklepu" : "Przeglądaj dalej"}
+            ${activeNavTab === "shop" ? "Wróć do sklepu" : "Zamknij"}
           </button>
         `}
       </div>`;
@@ -2845,7 +2846,7 @@ function renderCheckoutContent() {
     <div class="kv-checkout-sheet__head">
       <div>
         <h3>Podsumowanie koszyka</h3>
-        <p>${isCustom ? "📦 Zamówienie na dowolny dzień — także bez subskrypcji diety" : "🚚 Dorzucimy do opłaconej diety bez kosztów kuriera"}</p>
+        <p>${isCustom ? "Osobna dostawa kurierem na wskazany dzień" : "Dołączenie do zaplanowanej dostawy diety (0 zł)"}</p>
       </div>
       <button class="kv-checkout-sheet__close" data-action="checkout-close" aria-label="Zamknij">×</button>
     </div>
@@ -2854,7 +2855,7 @@ function renderCheckoutContent() {
       <div class="kv-cart-lines">
         ${lines.map((l, idx) => `
           <div class="kv-cart-line">
-            ${media(l.item.img, l.item.emoji)}
+            ${media(l.item.img)}
             <div class="kv-cart-line__info">
               <div class="kv-cart-line__top">
                 <b>${l.item.name}</b>
@@ -2874,16 +2875,16 @@ function renderCheckoutContent() {
       <div class="kv-checkout-section">
         <div class="kv-checkout-deliv-switch" role="tablist" aria-label="Tryb dostawy">
           <button class="kv-checkout-deliv-switch__btn ${!isCustom ? "is-active" : ""}" data-action="checkout-deliv-mode" data-mode="diet" role="tab" aria-selected="${!isCustom}">
-            🚚 Z dietą · 0 zł
+            Z dietą · 0 zł
           </button>
           <button class="kv-checkout-deliv-switch__btn ${isCustom ? "is-active" : ""}" data-action="checkout-deliv-mode" data-mode="custom" role="tab" aria-selected="${isCustom}">
-            📅 Bez diety / inna data
+            Osobny termin
           </button>
         </div>
 
         ${!isCustom ? `
           <div class="kv-checkout-label-row">
-            <span class="kv-checkout-label">Wybierz dzień dostawy z dietą</span>
+            <span class="kv-checkout-label">Dzień dostawy z dietą</span>
             <span class="kv-badge kv-badge--green">Dostawa 0 zł</span>
           </div>
           <div class="kv-checkout-days__grid" role="tablist" aria-label="Dzień dostawy">
@@ -2895,13 +2896,13 @@ function renderCheckoutContent() {
                 <button class="kv-checkout-day-tile ${isSelected ? "is-active" : ""}" data-action="checkout-day" data-day="${d.id}" role="tab" aria-selected="${isSelected}">
                   <span class="kv-checkout-day-tile__wd">${wd}</span>
                   <span class="kv-checkout-day-tile__dt">${dt}</span>
-                  ${hasPaidAddons ? `<i class="kv-checkout-day-tile__dot" title="Masz już dodatki w tym dniu"></i>` : ""}
+                  ${hasPaidAddons ? `<i class="kv-checkout-day-tile__dot" title="Zaplanowane dodatki w tym dniu"></i>` : ""}
                 </button>`;
             }).join("")}
           </div>
         ` : `
           <div class="kv-checkout-label-row">
-            <span class="kv-checkout-label">Określ datę dostawy kurierem</span>
+            <span class="kv-checkout-label">Data dostawy kurierem</span>
             <span class="kv-badge ${deliveryFee === 0 ? "kv-badge--green" : "kv-badge--gold"}">${deliveryFee === 0 ? "Dostawa 0 zł" : "Kurier 9,99 zł"}</span>
           </div>
           <input id="kv-checkout-custom-date" class="kv-checkout-date-input ${customDate ? "has-value" : ""}" type="date" min="2026-12-14" max="2027-01-31" value="${customDate}" aria-label="Wybierz datę dostawy" />
@@ -2916,12 +2917,12 @@ function renderCheckoutContent() {
               </button>
             `).join("")}
           </div>
-          <p class="kv-checkout-custom-note">📍 Dostawa do: <b>${selectedCity}</b> · ${subtotal >= 100 ? "darmowa od 100 zł" : "gratis od 100 zł"}</p>
+          <p class="kv-checkout-custom-note">Miasto dostawy: <b>${selectedCity}</b> · bezpłatna dostawa od 100 zł</p>
         `}
       </div>
 
       <div class="kv-checkout-section">
-        <span class="kv-checkout-label">Jak płacisz?</span>
+        <span class="kv-checkout-label">Metoda płatności</span>
         <div class="kv-pay-grid">
           ${PAYMENT_METHODS.map((m) => {
             const active = m.id === method;
@@ -2950,10 +2951,10 @@ function renderCheckoutContent() {
           <span>${isCustom ? "Dostawa kurierem" : "Dostawa z aktywną dietą"}</span>
           ${isCustom
             ? (customDate
-                ? `<span class="${deliveryFee === 0 ? "kv-checkout-summary__free" : ""}">${customDateFormatted} · ${deliveryFee === 0 ? "Gratis (0,00 zł)" : "9,99 zł"}</span>`
+                ? `<span class="${deliveryFee === 0 ? "kv-checkout-summary__free" : ""}">${customDateFormatted} · ${deliveryFee === 0 ? "0,00 zł" : "9,99 zł"}</span>`
                 : `<span>Wybierz datę powyżej</span>`)
             : (selectedDay
-                ? `<span class="kv-checkout-summary__free">${selectedDay.short} · Gratis (0,00 zł)</span>`
+                ? `<span class="kv-checkout-summary__free">${selectedDay.short} · 0,00 zł</span>`
                 : `<span>Wybierz dzień powyżej</span>`)}
         </div>
         <div class="kv-checkout-summary__total">
@@ -2965,7 +2966,7 @@ function renderCheckoutContent() {
         ${!hasValidDate
           ? (isCustom ? "Wybierz datę dostawy" : "Wybierz dzień dostawy")
           : method === "Apple Pay"
-            ? ` Pay · ${fmtPl(grandTotal)} zł`
+            ? `Zapłać z Apple Pay · ${fmtPl(grandTotal)} zł`
             : `Zapłać ${fmtPl(grandTotal)} zł ${ICONS.arrow}`}
       </button>
     </div>`;
@@ -2995,7 +2996,7 @@ function syncCheckoutCustomDateUI() {
         <div class="kv-checkout-summary__row">
           <span>Dostawa kurierem</span>
           ${customDate
-            ? `<span class="${deliveryFee === 0 ? "kv-checkout-summary__free" : ""}">${customDateFormatted} · ${deliveryFee === 0 ? "Gratis (0,00 zł)" : "9,99 zł"}</span>`
+            ? `<span class="${deliveryFee === 0 ? "kv-checkout-summary__free" : ""}">${customDateFormatted} · ${deliveryFee === 0 ? "0,00 zł" : "9,99 zł"}</span>`
             : `<span>Wybierz datę powyżej</span>`}
         </div>
         <div class="kv-checkout-summary__total">
@@ -3007,7 +3008,7 @@ function syncCheckoutCustomDateUI() {
         ${!hasValidDate
           ? "Wybierz datę dostawy"
           : method === "Apple Pay"
-            ? ` Pay · ${fmtPl(grandTotal)} zł`
+            ? `Zapłać z Apple Pay · ${fmtPl(grandTotal)} zł`
             : `Zapłać ${fmtPl(grandTotal)} zł ${ICONS.arrow}`}
       </button>`;
   }
@@ -3083,17 +3084,18 @@ function openStory(id) {
   viewer.classList.remove("is-poll", "is-open");
   document.getElementById("kv-sv-title").textContent = s.title;
   document.getElementById("kv-sv-body").innerHTML = `
-    ${media(s.img, s.text || "🍱")}
+    ${media(s.img)}
     <div class="kv-story-viewer__caption">
       <h3>${s.title}</h3>
       <p>${s.caption}</p>
       <button class="kv-btn-primary" data-action="choose" data-name="${s.id === "kuba" ? "PREMIUM" : "COMFORT"}">${s.cta} ${ICONS.arrow}</button>
     </div>`;
-  void viewer.offsetWidth; // restart progress animation
+  void viewer.offsetWidth;
   viewer.classList.add("is-open");
   document.querySelector(`[data-story="${id}"]`)?.classList.add("is-seen");
   storyTimer = setTimeout(closeStory, 5000);
 }
+
 function closeStory() {
   clearTimeout(storyTimer);
   clearTimeout(pollAutoTimer);
@@ -3110,22 +3112,16 @@ function filterPackages(goal) {
   document.getElementById("kv-packages")?.scrollTo({ left: 0, behavior: "smooth" });
 }
 
-/* ---------- Mount ---------- */
+/* ---------- Mount & Event Delegation ---------- */
 
 export function mountHome(app) {
   app.innerHTML = `
     <div class="kv-content" id="kv-scroll">
-      ${headerHTML()}
-      ${storiesHTML()}
-      ${deliveriesCardHTML()}
-      ${heroHTML()}
-      ${homeShopCarouselsHTML()}
-      ${referralHTML()}
+      ${homeViewHTML()}
     </div>
     ${dockHTML()}`;
 
   const scroller = app.querySelector("#kv-scroll");
-  const homeMarkup = scroller.innerHTML;
   startTimer(app);
 
   app.addEventListener("input", (e) => {
@@ -3216,7 +3212,11 @@ export function mountHome(app) {
         const s = stories.find((x) => x.id === activeAddonStoryId);
         const item = s?.items?.[addonSlideIndex];
         renderAddonGroupSlide();
-        if (item) openAddonCheckout(item, day.id);
+        if (item) {
+          updateShopCart(item.id, 1);
+          refreshShopView();
+          openCartCheckout(day.id);
+        }
       } else if (activeBrandStoryId) {
         const s = stories.find((x) => x.id === activeBrandStoryId);
         if (s && s.dish) {
@@ -3226,7 +3226,7 @@ export function mountHome(app) {
           syncPollStoryBadge();
           refreshFitatuCard();
           refreshDeliveriesCard();
-          toast(`Dodano "${s.dish.name}" na ${day.short} ✓`);
+          toast(`Zapisano „${s.dish.name}” na ${day.short}`);
           renderBrandStory(s);
         }
       } else {
@@ -3239,7 +3239,7 @@ export function mountHome(app) {
           syncPollStoryBadge();
           refreshFitatuCard();
           refreshDeliveriesCard();
-          toast(`Dodano "${opt.name}" na ${day.short} ✓`);
+          toast(`Zapisano „${opt.name}” na ${day.short}`);
         }
         renderPollSlide();
       }
@@ -3293,9 +3293,7 @@ export function mountHome(app) {
       const tab = el.dataset.tabNav;
       activeNavTab = tab;
       if (tab === "home") {
-        scroller.innerHTML = homeMarkup;
-        refreshDeliveriesCard();
-        refreshHomeCarousels();
+        scroller.innerHTML = homeViewHTML();
         startTimer(app);
       } else if (tab === "diet") {
         scroller.innerHTML = dietViewHTML();
@@ -3305,8 +3303,8 @@ export function mountHome(app) {
       } else if (tab === "profile") {
         scroller.innerHTML = profileViewHTML();
       } else {
-        const s = SOON[tab];
-        scroller.innerHTML = `<div class="kv-soon"><div class="kv-soon__icon">${s.icon}</div><h2>${s.title}</h2><p>${s.text}</p></div>`;
+        const s = SOON[tab] || SOON.profile;
+        scroller.innerHTML = `<div class="kv-soon"><h2>${s.title}</h2><p>${s.text}</p></div>`;
       }
       syncShopCartBar();
       scroller.scrollTop = 0;
@@ -3316,15 +3314,15 @@ export function mountHome(app) {
     switch (el.dataset.action) {
       case "choose":
         closeStory();
-        toast(`Przechodzę do kreatora: ${el.dataset.name} →`);
+        toast(`Wybrano pakiet ${el.dataset.name}`);
         break;
       case "new-order":
       case "claim":
-        toast("Kreator nowej diety — wkrótce");
+        app.querySelector('[data-tab-nav="diet"]')?.click();
         break;
       case "copy-code":
         try { await navigator.clipboard.writeText(promo.code); } catch { /* clipboard may be blocked */ }
-        toast(`Skopiowano kod ${promo.code} ✓`);
+        toast(`Skopiowano kod ${promo.code}`);
         break;
       case "like": {
         const liked = el.classList.toggle("is-liked");
@@ -3372,7 +3370,7 @@ export function mountHome(app) {
         const { done, total } = getPollProgress();
         syncPollStoryBadge();
         closeStory();
-        toast(`Zapisano menu na ${plannedDayPoll.dateLabel} (${done}/${total}) ✓`);
+        toast(`Zapisano menu na ${plannedDayPoll.dateLabel} (${done}/${total})`);
         break;
       }
       case "close-story":
@@ -3408,7 +3406,7 @@ export function mountHome(app) {
         const unlocked = loadUnlockedCoupons();
         if (unlocked.includes(coupon.id)) {
           renderQrModal();
-          toast(`Pokaż swój kod QR, aby odebrać: ${coupon.title}`);
+          toast(`Okaż kod QR przy odbiorze: ${coupon.title}`);
           break;
         }
         const coins = loadVikingCoins();
@@ -3416,7 +3414,7 @@ export function mountHome(app) {
         saveVikingCoins(coins - coupon.cost);
         saveUnlockedCoupons([...unlocked, coupon.id]);
         renderQrModal();
-        toast(`Odblokowano kupon: ${coupon.title} ✓`);
+        toast(`Aktywowano nagrodę: ${coupon.title}`);
         break;
       }
       case "open-nye-boxes":
@@ -3436,7 +3434,7 @@ export function mountHome(app) {
           selectedCity = el.dataset.city;
           cityPickerOpen = false;
           refreshDietView();
-          toast(`Miasto dostawy: ${selectedCity} ✓`);
+          toast(`Miasto dostawy: ${selectedCity}`);
         }
         break;
       case "diet-program":
@@ -3517,7 +3515,7 @@ export function mountHome(app) {
           if (dietConfigState.method === "BLIK") {
             const digits = (dietConfigState.blikCode || "").replace(/\D/g, "");
             if (digits.length < 6) {
-              dietConfigState.blikError = "Wpisz 6-cyfrowy kod BLIK lub kliknij Wklej";
+              dietConfigState.blikError = "Podaj 6-cyfrowy kod BLIK";
               renderDietConfigSheet();
               break;
             }
@@ -3543,7 +3541,7 @@ export function mountHome(app) {
           updateShopCart(el.dataset.item, 1);
           refreshShopView();
           if (prevQty === 0) {
-            toast("Dodano do koszyka ✓");
+            toast("Dodano produkt do koszyka");
           }
         }
         break;
@@ -3652,7 +3650,7 @@ export function mountHome(app) {
           if (checkoutState.method === "BLIK") {
             const digits = (checkoutState.blikCode || "").replace(/\D/g, "");
             if (digits.length < 6) {
-              checkoutState.blikError = "Wpisz 6-cyfrowy kod BLIK lub kliknij Wklej";
+              checkoutState.blikError = "Podaj 6-cyfrowy kod BLIK";
               renderCheckoutContent();
               break;
             }
@@ -3672,7 +3670,6 @@ export function mountHome(app) {
                 items: checkoutState.lines.map((l) => ({
                   name: l.item.name,
                   img: l.item.img,
-                  emoji: l.item.emoji,
                   qty: l.qty,
                   price: l.item.price,
                 })),
@@ -3724,15 +3721,16 @@ export function mountHome(app) {
       }
       case "checkout-continue": {
         closeAddonCheckout();
-        toast("Zamówienie zapisane w dostawach ✓");
+        toast("Zamówienie zapisane");
         break;
       }
       case "refer":
       case "share":
-        toast("Link polecający skopiowany ✓");
+        try { await navigator.clipboard.writeText("Nj2hp1"); } catch { /* clipboard may be blocked */ }
+        toast("Skopiowano link z kodem polecającym");
         break;
       case "city":
-        toast(`Dostawa: ${user.city} ✓`);
+        toast(`Dostawa: ${selectedCity}`);
         break;
       case "weight-minus":
       case "weight-plus": {
@@ -3779,12 +3777,12 @@ export function mountHome(app) {
         break;
       case "copy-referral":
         try { await navigator.clipboard.writeText("Nj2hp1"); } catch { /* clipboard may be blocked */ }
-        toast("Skopiowano kod polecający Nj2hp1 ✓");
+        toast("Skopiowano kod polecający Nj2hp1");
         break;
       case "toggle-notif":
         notifEnabled = !notifEnabled;
         refreshFitatuCard();
-        toast(`Powiadomienia o dostawach: ${notifEnabled ? "włączone ✓" : "wyłączone"}`);
+        toast(`Powiadomienia o dostawie: ${notifEnabled ? "włączone" : "wyłączone"}`);
         break;
       case "open-orders-history":
         openOrdersHistory();
@@ -3821,7 +3819,7 @@ export function mountHome(app) {
           updateShopCart(el.dataset.item, 1);
           refreshShopView();
           renderVikingBot();
-          if (prevQty === 0) toast("Dodano do koszyka ✓");
+          if (prevQty === 0) toast("Dodano produkt do koszyka");
         }
         break;
       case "bot-shop-dec":
@@ -3885,19 +3883,19 @@ export function mountHome(app) {
         openQrModal();
         break;
       case "profile-item":
-        toast(`${el.dataset.label} — wkrótce`);
+        toast(`${el.dataset.label} — sekcja w przygotowaniu`);
         break;
       case "open-profile":
         app.querySelector('[data-tab-nav="profile"]')?.click();
         break;
       case "cart":
-        toast(`W koszyku: ${user.cartCount} pozycja`);
+        toast(`Koszyk: ${pluralPl(user.cartCount, "pozycja", "pozycje", "pozycji")}`);
         break;
       case "notifications":
-        toast("3 nowe powiadomienia");
+        toast("Brak nowych powiadomień");
         break;
       default:
-        toast("Wkrótce dostępne");
+        toast("Sekcja w przygotowaniu");
     }
   });
 }
