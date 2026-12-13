@@ -15,6 +15,7 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -38,8 +39,14 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const data = await fs.readFile(filePath);
-    const ext = path.extname(filePath).toLowerCase();
+    let targetPath = filePath;
+    const stat = await fs.stat(targetPath);
+    if (stat.isDirectory()) {
+      targetPath = path.join(targetPath, "index.html");
+    }
+
+    const data = await fs.readFile(targetPath);
+    const ext = path.extname(targetPath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
 
     res.writeHead(200, { "Content-Type": contentType });

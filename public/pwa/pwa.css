@@ -1,0 +1,238 @@
+/* Kuchnia Vikinga — Full-screen PWA shell & mobile safe-area layout (/pwa only) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--kv-stage-tint);
+  font-family: var(--kv-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#kv-app {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Scrollable body & bottom bars adapted for hardware Home Indicator / gesture bar */
+.kv-content {
+  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+
+.kv-dock {
+  height: calc(var(--kv-bottombar-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.kv-shop-cart-bar {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+}
+
+.kv-checkout-sheet {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Full-screen modals & overlays adapted for notch / Dynamic Island & bottom safe area */
+.kv-toast {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+.kv-story-viewer {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.kv-qr-hero {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+.kv-qr-modal__scroll {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.kv-bot-head {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+.kv-bot-composer {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.kv-map-head {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+.kv-map-body {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Prevent iOS Safari automatic viewport zoom on form input focus */
+.kv-blik-input,
+.kv-bot-composer input,
+.kv-map-search input,
+.kv-checkout-date-input {
+  font-size: 16px;
+}
+
+/* PWA Install Pop-up (Sheet) */
+.kv-pwa-install-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.kv-pwa-install-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kv-pwa-install-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: var(--kv-bg);
+  border-radius: var(--kv-radius-xl) var(--kv-radius-xl) 0 0;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kv-pwa-install-backdrop.is-open .kv-pwa-install-sheet {
+  transform: translateY(0);
+}
+
+.kv-pwa-install__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--kv-border);
+  margin: 0 auto;
+}
+
+.kv-pwa-install__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kv-pwa-install__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--kv-border);
+}
+.kv-pwa-install__meta {
+  flex: 1;
+  min-width: 0;
+}
+.kv-pwa-install__meta h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--kv-ink);
+  line-height: 1.2;
+}
+.kv-pwa-install__meta p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--kv-muted);
+  line-height: 1.35;
+}
+.kv-pwa-install__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--kv-surface-alt);
+  color: var(--kv-ink);
+  font-size: 19px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.kv-pwa-install__steps {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  background: var(--kv-surface);
+  border: 1px solid var(--kv-border);
+  border-radius: var(--kv-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.kv-pwa-install__steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--kv-ink-secondary);
+  line-height: 1.35;
+}
+.kv-pwa-install__step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--kv-bg);
+  border: 1px solid var(--kv-border);
+  color: var(--kv-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.kv-pwa-install__inline-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -3px;
+  margin: 0 2px;
+  color: var(--kv-ink);
+}
+.kv-pwa-install__inline-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.kv-pwa-install__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kv-pwa-install__later {
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--kv-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
