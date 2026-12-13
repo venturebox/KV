@@ -1,4 +1,4 @@
-const CACHE_NAME = "kv-pwa-v2";
+const CACHE_NAME = "kv-pwa-v3";
 const PRECACHE_URLS = [
   "/pwa",
   "/pwa/",

@@ -71,7 +71,7 @@ function renderInstallPopupContent(backdrop) {
         <img class="kv-pwa-install__icon" src="/pwa/icons/icon-192.png" alt="Ikona aplikacji Viking" />
         <div class="kv-pwa-install__meta">
           <h2>Zainstaluj aplikację Viking</h2>
-          <p>Dodaj ikonę na ekran główny telefonu i korzystaj na pełnym ekranie.</p>
+          <p>Dodaj aplikację na ekran główny telefonu, aby mieć ją pod ręką.</p>
         </div>
         <button class="kv-pwa-install__close" type="button" data-pwa-action="dismiss" aria-label="Zamknij">×</button>
       </div>
