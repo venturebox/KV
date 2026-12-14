@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "/kv/home.css",
   "/kv/data.js",
   "/kv/home.js",
+  "/kv/posthog.js",
   "/assets/img/viking-logo.png",
 ];
 
